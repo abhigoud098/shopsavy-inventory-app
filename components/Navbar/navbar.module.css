@@ -1,116 +1,628 @@
-.nav {
+/* components/Navbar/navbar.module.css */
+
+.navbar {
+  height: 60px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
   display: flex;
   align-items: center;
-  padding: 0 10px;
-  padding-top: 10px;
-  padding-left: 0;
-  padding-right: 0;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logoLink {
+  display: flex;
+  align-items: center;
   gap: 10px;
-  box-sizing: border-box;
-  height: 58px;
-  flex-shrink: 0;
-}
-
-.login {
-  width: 310px;
-  flex-shrink: 0;
-  padding: 5px;
-  background-color: #ffffff;
-  border-radius: 0 10px 10px 0;
-  text-align: center;
-}
-
-.login * {
   text-decoration: none;
-  color: #799EFF;
 }
 
-.search {
-  flex: 1 1 0;
-  padding: 5px;
-  background-color: #ffffff;
-  border-radius: 10px 0 0 10px;
-  color: #799EFF;
-  border: none;
-  font-size: 31px;
-}
-
-.search:focus {
-  outline: none;
-}
-
-.resultsContainer {
-  width: 50%;
-  position: absolute;
-  top: 58px;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: #fff;
-  padding: 10px;
+.logoBadge {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
 }
 
-.results {
+.logoText {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  gap: 5px;
 }
 
-/* Use grid so columns align perfectly under headers */
-.resultsHeader,
-.resultItem {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 90px 90px;
+.appName {
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.appSub {
+  font-size: 10px;
+  font-weight: 700;
+  color: #4f46e5;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.storeSelectorWrapper {
+  position: relative;
+}
+
+.storeButton {
+  display: flex;
   align-items: center;
-  padding: 5px 10px;
-  gap: 10px;
-  box-sizing: border-box;
+  gap: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s;
 }
 
-.resultsHeader {
-  font-weight: bold;
-  border-bottom: 1px solid #ddd;
-  color: #799EFF;
+.storeButton:hover {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
 }
 
-/* Column alignment and overflow handling */
-.resultsHeader .name,
-.resultItem .name {
-  text-align: left;
+.storeIndicator {
+  color: #10b981;
+  font-size: 10px;
+}
+
+.storeName {
+  max-width: 140px;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.resultsHeader .stock,
-.resultItem .stock {
+.arrowIcon {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  width: 260px;
+  padding: 6px;
+  z-index: 200;
+}
+
+.dropdownHeader {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+  padding: 6px 8px;
+  letter-spacing: 0.5px;
+}
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.dropdownItem:hover {
+  background: #f1f5f9;
+}
+
+.activeItem {
+  background: #eef2ff;
+  font-weight: 600;
+  color: #4f46e5;
+}
+
+.itemTitle {
+  font-size: 13px;
+  color: inherit;
+}
+
+.itemBadge {
+  font-size: 10px;
+  padding: 2px 6px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  color: #475569;
+}
+
+.navCenter {
+  flex: 1;
+  max-width: 420px;
+  margin: 0 20px;
+}
+
+.globalSearchBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.globalSearchBtn:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.searchPlaceholder {
+  flex: 1;
+  font-size: 13px;
+  color: #94a3b8;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kbdKey {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  background: #ffffff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+}
+
+.navRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.posQuickBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #4f46e5;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.25);
+  transition: all 0.15s;
+}
+
+.posQuickBtn:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+}
+
+.posActive {
+  background: #3730a3;
+}
+
+.iconBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s;
+}
+
+.iconBtn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.alertWrapper {
+  position: relative;
+}
+
+.alertBadge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+}
+
+.alertsDropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  width: 300px;
+  z-index: 200;
+}
+
+.alertsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.linkSmall {
+  font-size: 11px;
+  color: #4f46e5;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.alertsList {
+  max-height: 250px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.alertItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  transition: background 0.1s;
+}
+
+.alertItem:hover {
+  background: #fffbeb;
+}
+
+.alertDot {
+  font-size: 10px;
+}
+
+.alertInfo {
+  flex: 1;
+}
+
+.alertProdName {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.alertProdStock {
+  font-size: 11px;
+  color: #b45309;
+}
+
+.restockBtn {
+  background: #f59e0b;
+  color: #ffffff;
+  border: none;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.emptyAlert {
+  padding: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.roleWrapper {
+  position: relative;
+}
+
+.userProfileBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.userProfileBtn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.userAvatar {
+  font-size: 16px;
+}
+
+.userMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.userName {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.userRoleBadge {
+  font-size: 9px;
+  font-weight: 700;
+  color: #4f46e5;
+  text-transform: uppercase;
+}
+
+.roleDropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  width: 250px;
+  padding: 6px;
+  z-index: 200;
+}
+
+.roleItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.roleItem:hover {
+  background: #f1f5f9;
+}
+
+.activeRoleItem {
+  background: #eef2ff;
+}
+
+.roleAvatar {
+  font-size: 16px;
+}
+
+.roleItemMeta {
+  display: flex;
+  flex-direction: column;
+}
+
+.roleItemName {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.roleItemTag {
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.roleFooter {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 6px;
+  padding: 6px 4px 2px;
   text-align: center;
 }
 
-.resultsHeader .price,
-.resultItem .price {
-  text-align: right;
+.staffLink {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4f46e5;
+  text-decoration: none;
 }
 
-/* hover and pointer for items */
-.resultItem:hover {
-  background-color: #f0f0f0;
-  cursor: pointer;
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 10px;
+    height: 56px;
+  }
+  .navCenter {
+    display: none;
+  }
+  .storeName {
+    display: none;
+  }
+  .userMeta {
+    display: none;
+  }
+  .posQuickBtn span {
+    display: none;
+  }
+  .posQuickBtn {
+    padding: 6px 8px;
+  }
+  .appSub {
+    display: none;
+  }
+  .logoBadge {
+    width: 30px;
+    height: 30px;
+  }
+  .appName {
+    font-size: 15px;
+  }
 }
 
-/* ensure responsive behavior on small screens */
-@media (max-width: 640px) {
-  .resultsContainer {
-    width: 90%;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .resultsHeader,
-  .resultItem {
-    grid-template-columns: 1fr 70px 70px;
-    font-size: 14px;
-  }
+/* Dark Theme Overrides */
+:global([data-theme="dark"]) .navbar {
+  background: #111827;
+  border-bottom-color: #1f2937;
+}
+
+:global([data-theme="dark"]) .appName {
+  color: #f8fafc;
+}
+
+:global([data-theme="dark"]) .storeButton,
+:global([data-theme="dark"]) .globalSearchBtn,
+:global([data-theme="dark"]) .iconBtn,
+:global([data-theme="dark"]) .userProfileBtn {
+  background: #1e293b;
+  border-color: #374151;
+  color: #f8fafc;
+}
+
+:global([data-theme="dark"]) .storeButton:hover,
+:global([data-theme="dark"]) .globalSearchBtn:hover,
+:global([data-theme="dark"]) .iconBtn:hover,
+:global([data-theme="dark"]) .userProfileBtn:hover {
+  background: #334155;
+}
+
+:global([data-theme="dark"]) .dropdownMenu,
+:global([data-theme="dark"]) .alertsDropdown,
+:global([data-theme="dark"]) .roleDropdown {
+  background: #111827 !important;
+  border-color: #374151 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6) !important;
+}
+
+:global([data-theme="dark"]) .dropdownHeader,
+:global([data-theme="dark"]) .roleHeader,
+:global([data-theme="dark"]) .alertsHeader {
+  color: #94a3b8 !important;
+  border-bottom-color: #1f2937 !important;
+}
+
+:global([data-theme="dark"]) .dropdownItem:hover,
+:global([data-theme="dark"]) .roleItem:hover,
+:global([data-theme="dark"]) .alertItem:hover {
+  background: #1e293b;
+}
+
+:global([data-theme="dark"]) .itemTitle,
+:global([data-theme="dark"]) .roleItemName,
+:global([data-theme="dark"]) .alertProdName,
+:global([data-theme="dark"]) .userName {
+  color: #f8fafc;
+}
+
+:global([data-theme="dark"]) .itemBadge {
+  background: #1e293b;
+  color: #94a3b8;
+}
+
+:global([data-theme="dark"]) .roleItemTag,
+:global([data-theme="dark"]) .itemSub {
+  color: #94a3b8;
+}
+
+:global([data-theme="dark"]) .activeRoleItem {
+  background: #312e81 !important;
+}
+
+:global([data-theme="dark"]) .activeRoleItem .roleItemName {
+  color: #ffffff !important;
+}
+
+:global([data-theme="dark"]) .activeRoleItem .roleItemTag {
+  color: #c7d2fe !important;
+}
+
+:global([data-theme="dark"]) .activeItem,
+:global([data-theme="dark"]) .activeStoreItem {
+  background: #312e81 !important;
+  color: #ffffff !important;
+}
+
+:global([data-theme="dark"]) .activeItem .itemTitle,
+:global([data-theme="dark"]) .activeStoreItem .itemTitle {
+  color: #ffffff !important;
+}
+
+:global([data-theme="dark"]) .activeItem .itemBadge,
+:global([data-theme="dark"]) .activeStoreItem .itemBadge {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+
+:global([data-theme="dark"]) .roleFooter {
+  border-top-color: #1f2937 !important;
+}
+
+:global([data-theme="dark"]) .staffLink {
+  color: #818cf8 !important;
+}
+
+:global([data-theme="dark"]) .alertItem {
+  border-bottom-color: #1f2937;
+}
+
+:global([data-theme="dark"]) .alertProdStock {
+  color: #cbd5e1;
+}
+
+:global([data-theme="dark"]) .restockBtn {
+  background: #312e81;
+  color: #c7d2fe;
+}
+
+:global([data-theme="dark"]) .kbdKey {
+  background: #111827;
+  border-color: #374151;
+  color: #94a3b8;
 }

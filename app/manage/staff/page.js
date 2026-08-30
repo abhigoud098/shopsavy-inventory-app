@@ -1,0 +1,415 @@
+// app/manage/staff/page.js - Staff Accounts & Role-Based Access Control (RBAC)
+"use client";
+
+import React, { useState, useEffect } from "react";
+import getRetailStore from "@/lib/store";
+import Icons from "@/components/Icons";
+
+export default function StaffPage() {
+  const [storeState, setStoreState] = useState(null);
+  const [addStaffModalOpen, setAddStaffModalOpen] = useState(false);
+
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    role: "CASHIER",
+    pin: "1111",
+    avatar: "👤",
+  });
+
+  useEffect(() => {
+    const store = getRetailStore();
+    setStoreState(store.getState());
+    const unsub = store.subscribe((st) => setStoreState({ ...st }));
+    return unsub;
+  }, []);
+
+  if (!storeState) return null;
+
+  const store = getRetailStore();
+  const staff = storeState.staff || [];
+  const currentStaff = store.getCurrentStaff();
+
+  const handleAddStaff = (e) => {
+    e.preventDefault();
+    if (!formData.name.trim()) return;
+
+    const newStaff = {
+      id: `staff_${Date.now()}`,
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      email: formData.email.trim(),
+      role: formData.role,
+      pin: formData.pin,
+      avatar: formData.avatar,
+      active: true,
+    };
+
+    storeState.staff = [...storeState.staff, newStaff];
+    store.logActivity("STAFF_ADDED", `Created staff member ${newStaff.name} (${newStaff.role})`);
+    store.saveState();
+    setAddStaffModalOpen(false);
+  };
+
+  const handleToggleActive = (id) => {
+    storeState.staff = storeState.staff.map((s) =>
+      s.id === id ? { ...s, active: !s.active } : s
+    );
+    store.saveState();
+  };
+
+  const permissionsMatrix = [
+    { capability: "Process POS Sales Checkout", owner: true, manager: true, cashier: true, inv: true, acc: true },
+    { capability: "View Product Catalog", owner: true, manager: true, cashier: true, inv: true, acc: true },
+    { capability: "View Purchase Cost & Gross Profit", owner: true, manager: true, cashier: false, inv: false, acc: true },
+    { capability: "Change Product Selling Prices", owner: true, manager: true, cashier: false, inv: false, acc: false },
+    { capability: "Perform Stock Counts & Adjustments", owner: true, manager: true, cashier: false, inv: true, acc: false },
+    { capability: "Create & Receive Purchase Orders", owner: true, manager: true, cashier: false, inv: true, acc: false },
+    { capability: "Record Operational Expenses", owner: true, manager: true, cashier: false, inv: false, acc: true },
+    { capability: "View Executive Business & Tax Reports", owner: true, manager: true, cashier: false, inv: false, acc: true },
+    { capability: "Manage Staff & User Permissions", owner: true, manager: false, cashier: false, inv: false, acc: false },
+    { capability: "Store Settings & Database Backup", owner: true, manager: false, cashier: false, inv: false, acc: false },
+  ];
+
+  return (
+    <div className="staff-page">
+      {/* Header */}
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Staff Accounts & Role Permissions (RBAC)</h1>
+          <p className="page-subtitle">
+            Configure employee roles (Owner, Manager, Cashier, Inventory Manager, Accountant) to safeguard financial data
+          </p>
+        </div>
+        <button className="btn-primary" onClick={() => setAddStaffModalOpen(true)}>
+          <Icons.Plus size={16} /> Add Staff Account
+        </button>
+      </div>
+
+      {/* Staff Accounts Grid */}
+      <div className="staff-grid">
+        {staff.map((s) => {
+          const isCurrent = s.id === storeState.currentStaffId;
+          return (
+            <div key={s.id} className={`retail-card staff-card ${isCurrent ? "staff-current" : ""}`}>
+              <div className="staff-top">
+                <span className="staff-avatar">{s.avatar}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <h3 className="staff-name">{s.name}</h3>
+                    {isCurrent && <span className="active-user-pill">Active Session</span>}
+                  </div>
+                  <span className="staff-role">{s.role}</span>
+                </div>
+              </div>
+
+              <div className="staff-info-box">
+                <div className="info-line">
+                  <span>Phone:</span>
+                  <strong>{s.phone}</strong>
+                </div>
+                <div className="info-line">
+                  <span>Email:</span>
+                  <span>{s.email}</span>
+                </div>
+                <div className="info-line">
+                  <span>Passcode PIN:</span>
+                  <span style={{ fontFamily: "monospace" }}>•••• ({s.pin})</span>
+                </div>
+              </div>
+
+              <div className="staff-card-footer">
+                {!isCurrent && (
+                  <button
+                    className="btn-secondary"
+                    style={{ fontSize: "11px", padding: "5px 10px" }}
+                    onClick={() => store.setCurrentStaff(s.id)}
+                  >
+                    Switch to this User
+                  </button>
+                )}
+                <button
+                  className="btn-secondary"
+                  style={{ fontSize: "11px", padding: "5px 8px" }}
+                  onClick={() => handleToggleActive(s.id)}
+                >
+                  {s.active ? "● Active" : "○ Disabled"}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Role Capabilities Matrix Table */}
+      <div className="retail-card" style={{ marginTop: "24px" }}>
+        <h2 className="card-title">Role Permissions & Capabilities Matrix</h2>
+        <p className="card-sub" style={{ marginBottom: "16px" }}>
+          Granular role definitions enforced across UI and transaction business logic
+        </p>
+
+        <div className="retail-table-wrapper">
+          <table className="retail-table">
+            <thead>
+              <tr>
+                <th>Capability / Action</th>
+                <th style={{ textAlign: "center" }}>👑 Owner</th>
+                <th style={{ textAlign: "center" }}>👔 Manager</th>
+                <th style={{ textAlign: "center" }}>🧾 Cashier</th>
+                <th style={{ textAlign: "center" }}>📦 Inventory Mgr</th>
+                <th style={{ textAlign: "center" }}>📊 Accountant</th>
+              </tr>
+            </thead>
+            <tbody>
+              {permissionsMatrix.map((row, idx) => (
+                <tr key={idx}>
+                  <td><strong>{row.capability}</strong></td>
+                  <td style={{ textAlign: "center" }}>{row.owner ? "✅" : "❌"}</td>
+                  <td style={{ textAlign: "center" }}>{row.manager ? "✅" : "❌"}</td>
+                  <td style={{ textAlign: "center" }}>{row.cashier ? "✅" : "❌"}</td>
+                  <td style={{ textAlign: "center" }}>{row.inv ? "✅" : "❌"}</td>
+                  <td style={{ textAlign: "center" }}>{row.acc ? "✅" : "❌"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Add Staff Modal */}
+      {addStaffModalOpen && (
+        <div className="modal-overlay" onClick={() => setAddStaffModalOpen(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <form onSubmit={handleAddStaff}>
+              <div className="modal-header">
+                <h3 className="modal-title">Create Staff Account</h3>
+                <button type="button" className="modal-close" onClick={() => setAddStaffModalOpen(false)}>✕</button>
+              </div>
+              <div className="modal-body" style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div>
+                  <label className="form-label">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Ramesh Kumar"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                  <div>
+                    <label className="form-label">Role</label>
+                    <select
+                      value={formData.role}
+                      onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                      className="form-select"
+                    >
+                      <option value="CASHIER">CASHIER (POS billing only)</option>
+                      <option value="MANAGER">MANAGER (Store supervisor)</option>
+                      <option value="INVENTORY_MANAGER">INVENTORY_MANAGER</option>
+                      <option value="ACCOUNTANT">ACCOUNTANT</option>
+                      <option value="OWNER">OWNER</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="form-label">Avatar Icon</label>
+                    <select
+                      value={formData.avatar}
+                      onChange={(e) => setFormData({ ...formData, avatar: e.target.value })}
+                      className="form-select"
+                    >
+                      <option value="👤">👤 Default</option>
+                      <option value="👔">👔 Manager</option>
+                      <option value="🧾">🧾 Cashier</option>
+                      <option value="📦">📦 Warehouse</option>
+                      <option value="👑">👑 Owner</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                  <div>
+                    <label className="form-label">Phone</label>
+                    <input
+                      type="tel"
+                      placeholder="9876543210"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="form-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label">Login PIN (4-digits)</label>
+                    <input
+                      type="text"
+                      maxLength={4}
+                      placeholder="1234"
+                      value={formData.pin}
+                      onChange={(e) => setFormData({ ...formData, pin: e.target.value })}
+                      className="form-input"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="form-label">Email Address</label>
+                  <input
+                    type="email"
+                    placeholder="staff@shopsavy.in"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+
+                <button type="submit" className="btn-primary" style={{ justifyContent: "center" }}>
+                  Create Account
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <style jsx>{`
+        .staff-page {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .staff-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          gap: 16px;
+        }
+
+        .staff-card {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .staff-current {
+          border-color: #4f46e5;
+          box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+        }
+
+        .staff-top {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .staff-avatar {
+          font-size: 28px;
+          background: #f1f5f9;
+          width: 44px;
+          height: 44px;
+          border-radius: 22px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .staff-name {
+          font-size: 14px;
+          font-weight: 700;
+          color: #0f172a;
+        }
+
+        .active-user-pill {
+          font-size: 9px;
+          font-weight: 700;
+          color: #4f46e5;
+          background: #eef2ff;
+          padding: 2px 6px;
+          border-radius: 4px;
+        }
+
+        .staff-role {
+          font-size: 11px;
+          font-weight: 700;
+          color: #64748b;
+          text-transform: uppercase;
+        }
+
+        .staff-info-box {
+          background: #f8fafc;
+          border-radius: 8px;
+          padding: 8px 12px;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .info-line {
+          display: flex;
+          justify-content: space-between;
+          font-size: 12px;
+          color: #64748b;
+        }
+
+        .info-line strong {
+          color: #1e293b;
+        }
+
+        .staff-card-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-top: 1px solid #e2e8f0;
+          padding-top: 10px;
+        }
+
+        .modal-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(15, 23, 42, 0.6);
+          backdrop-filter: blur(4px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 9999;
+          padding: 16px;
+        }
+
+        .modal-box {
+          background: #ffffff;
+          border-radius: 12px;
+          max-width: 480px;
+          width: 100%;
+          box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+          overflow: hidden;
+        }
+
+        .modal-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 14px 18px;
+          background: #f8fafc;
+          border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: #0f172a;
+        }
+
+        .modal-close {
+          background: transparent;
+          border: none;
+          color: #64748b;
+          cursor: pointer;
+        }
+      `}</style>
+    </div>
+  );
+}

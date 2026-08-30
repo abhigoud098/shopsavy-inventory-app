@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopSavy POS Terminal | Modern 2025 Point of Sale</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            surface: {
+              base: '#0b0f19',
+              card: '#111827',
+              hover: '#1f2937',
+              border: '#1e293b',
+              subtle: '#334155'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          boxShadow: {
+            'glow-indigo': '0 0 25px -5px rgba(99, 102, 241, 0.35)',
+            'glow-emerald': '0 0 25px -5px rgba(16, 185, 129, 0.35)',
+            'glow-rose': '0 0 20px -5px rgba(244, 63, 94, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.92; transform: scale(0.995); }
+    }
+    .animate-pulse-subtle {
+      animation: pulse-subtle 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="h-full font-sans antialiased bg-slate-950 text-slate-100 selection:bg-brand-500 selection:text-white flex flex-col overflow-hidden">
+
+  <!-- Top App Navigation Bar -->
+  <header class="h-16 border-b border-surface-border bg-slate-900/90 backdrop-blur-md px-6 flex items-center justify-between shrink-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-glow-indigo text-white font-bold">
+        <i data-lucide="zap" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-lg tracking-tight text-white">ShopSavy</span>
+          <span class="text-[10px] uppercase font-bold tracking-widest bg-brand-500/20 text-brand-400 border border-brand-500/30 px-2 py-0.5 rounded-full">POS PRO 2025</span>
+        </div>
+        <p class="text-xs text-slate-400">Terminal #04 • Express Checkout</p>
+      </div>
+    </div>
+
+    <!-- Live Status & Cashier Info -->
+    <div class="flex items-center gap-4">
+      <div class="hidden sm:flex items-center gap-2 bg-slate-800/80 border border-surface-border px-3 py-1.5 rounded-lg text-xs text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+        <span class="font-medium text-emerald-400">Online & Synced</span>
+        <span class="text-slate-500">•</span>
+        <span id="currentTime" class="tabular-nums font-mono">12:00:00 PM</span>
+      </div>
+
+      <!-- Quick Action Badges -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleParkedOrders()" class="relative flex items-center gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-surface-border text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium">
+          <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+          <span>Parked Sales</span>
+          <span id="parkedCountBadge" class="bg-amber-500 text-slate-950 font-bold px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+        </button>
+
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-800">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-xs text-indigo-300">
+            JD
+          </div>
+          <div class="text-left hidden md:block">
+            <p class="text-xs font-semibold text-slate-200 leading-none">John Doe</p>
+            <p class="text-[10px] text-slate-400">Senior Cashier</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Column POS Workspace -->
+  <main class="flex-1 grid grid-cols-12 gap-0 overflow-hidden">
+    
+    <!-- ========================================================================= -->
+    <!-- COLUMN 1 (LEFT): Categories, Search & Product Grid (Span 5 cols)           -->
+    <!-- ========================================================================= -->
+    <section class="col-span-12 lg:col-span-5 border-r border-surface-border bg-slate-950/70 flex flex-col h-full overflow-hidden">
+      
+      <!-- Top Product Search with Integrated Scan Button -->
+      <div class="p-4 border-b border-surface-border bg-slate-900/40 space-y-3 shrink-0">
+        <div class="relative flex items-center">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+          <input
+            type="text"
+            id="productSearchInput"
+            placeholder="Search by name, SKU, or barcode (F2)..."
+            class="w-full bg-slate-900 border border-slate-700/80 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 text-slate-100 placeholder-slate-500 text-sm rounded-xl pl-10 pr-24 py-2.5 transition outline-none"
+            oninput="handleSearch(this.value)"
+          />
+          <!-- Integrated Scan Button -->
+          <button
+            onclick="openBarcodeModal()"
+            title="Scan Barcode (Camera / Scanner)"
+            class="absolute right-1.5 top-1.5 bottom-1.5 flex items-center gap-1.5 px-3 bg-brand-600 hover:bg-brand-500 active:scale-95 text-white rounded-lg text-xs font-semibold shadow-sm transition"
+          >
+            <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+            <span>Scan</span>
+          </button>
+        </div>
+
+        <!-- Horizontal Category Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" id="categoryContainer">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Product Catalog Grid -->
+      <div class="flex-1 overflow-y-auto p-4">
+        <div class="flex items-center justify-between mb-3 text-xs text-slate-400">
+          <span id="productCountLabel">Showing all products</span>
+          <span class="text-[11px] text-slate-500">Click item to add to bill</span>
+        </div>
+
+        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+          <!-- Rendered dynamically via JavaScript -->
+        </div>
+      </div>
+
+      <!-- Catalog Footer Quick Info -->
+      <div class="px-4 py-2.5 border-t border-surface-border bg-slate-900/40 flex items-center justify-between text-xs text-slate-400 shrink-0">
+        <span class="flex items-center gap-1.5">
+          <i data-lucide="command" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>Press <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-mono text-slate-300">F2</kbd> for search</span>
+        </span>
+        <span class="text-emerald-400 flex items-center gap-1">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Price & Tax Auto-Calculated
+        </span>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- COLUMN 2 (CENTER): Live Cart & Bill Calculations (Span 4 cols)             -->
+    <!-- ========================================================================= -->
+    <section class="col-span-12 lg:col-span-4 border-r border-surface-border bg-slate-900/30 flex flex-col h-full overflow-hidden">
+      
+      <!-- Cart Header with Customer & Actions -->
+      <div class="p-4 border-b border-surface-border bg-slate-900/60 shrink-0 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-sm text-slate-100 flex items-center gap-1.5">
+              <span>Current Order</span>
+              <span id="cartCountBadge" class="bg-slate-800 text-slate-300 text-[11px] font-mono font-semibold px-2 py-0.2 rounded-full border border-slate-700">0 items</span>
+            </h2>
+            <p class="text-[11px] text-slate-400">Order ID: #ORD-2025-9801</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Hold & Clear -->
+        <div class="flex items-center gap-1.5">
+          <button
+            id="holdCartBtn"
+            onclick="parkCurrentCart()"
+            disabled
+            title="Hold this cart"
+            class="disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg border border-slate-700/80 transition"
+          >
+            <i data-lucide="pause-circle" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span class="hidden sm:inline">Hold</span>
+          </button>
+          <button
+            id="clearCartBtn"
+            onclick="clearCart()"
+            disabled
+            title="Clear all cart items"
+            class="disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-xs bg-slate-800 hover:bg-rose-950/50 hover:text-rose-400 text-slate-400 p-1.5 rounded-lg border border-slate-700/80 transition"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cart Items Scrollable List / Empty State -->
+      <div id="cartContentArea" class="flex-1 overflow-y-auto p-4 flex flex-col justify-start">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Bill Calculation Breakdown -->
+      <div class="p-4 border-t border-surface-border bg-slate-900/80 shrink-0 space-y-2.5 shadow-lg">
+        <!-- Subtotal -->
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Subtotal</span>
+          <span id="subtotalDisplay" class="font-mono text-slate-200 font-semibold text-sm">€0.00</span>
+        </div>
+
+        <!-- Discount Row -->
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">Discount</span>
+            <div class="inline-flex rounded-md shadow-xs bg-slate-800 p-0.5 border border-slate-700 text-[10px]">
+              <button id="discountFlatBtn" onclick="setDiscountMode('FLAT')" class="px-1.5 py-0.5 rounded bg-brand-600 text-white font-medium">€ Flat</button>
+              <button id="discountPctBtn" onclick="setDiscountMode('PCT')" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-white font-medium">%</button>
+            </div>
+            <input
+              type="number"
+              id="discountInput"
+              value="0"
+              min="0"
+              class="w-14 bg-slate-950 border border-slate-700 text-right px-1.5 py-0.5 rounded text-xs text-slate-200 focus:border-brand-500 outline-none"
+              oninput="handleDiscountChange(this.value)"
+            />
+          </div>
+          <span id="discountDisplay" class="font-mono text-emerald-400">-€0.00</span>
+        </div>
+
+        <!-- 5% GST Tax -->
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span class="flex items-center gap-1">
+            <span>GST / Tax (5%)</span>
+            <i data-lucide="info" class="w-3 h-3 text-slate-500" title="Standard 5% retail GST"></i>
+          </span>
+          <span id="taxDisplay" class="font-mono text-slate-200 font-semibold">€0.00</span>
+        </div>
+
+        <!-- Grand Total Highlight Box -->
+        <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-xs uppercase font-extrabold tracking-wider text-indigo-400">Total Payable</span>
+            <p class="text-[10px] text-slate-500">Includes all applicable taxes</p>
+          </div>
+          <span id="grandTotalDisplay" class="text-2xl font-black font-mono text-white tracking-tight">€0.00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- COLUMN 3 (RIGHT): Checkout, Customer & Payment Methods (Span 3 cols)       -->
+    <!-- ========================================================================= -->
+    <section class="col-span-12 lg:col-span-3 bg-slate-950 flex flex-col h-full overflow-y-auto">
+      
+      <div class="p-4 border-b border-surface-border bg-slate-900/60 shrink-0">
+        <!-- Customer Select Pill -->
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Customer Details</label>
+        <div class="flex items-center gap-2">
+          <div class="flex-1 relative">
+            <select
+              id="customerSelect"
+              class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-brand-500 outline-none appearance-none pr-8 cursor-pointer"
+            >
+              <option value="walk-in">👤 Walk-in Customer</option>
+              <option value="cust-1">⭐ Priya Sharma (+91 98765 43210)</option>
+              <option value="cust-2">⭐ Alex Rivera (+34 612 345 678)</option>
+              <option value="cust-3">⭐ Liam Smith (+44 7700 900123)</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none"></i>
+          </div>
+          <button
+            onclick="openNewCustomerModal()"
+            title="Add New Customer"
+            class="p-2 bg-slate-800 hover:bg-slate-700 active:scale-95 text-brand-400 rounded-xl border border-slate-700 transition flex items-center justify-center shrink-0"
+          >
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Payment Method Selection Container -->
+      <div class="p-4 space-y-4 flex-1">
+        
+        <!-- Instant Payment Method Buttons (Cash, UPI, Card) -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-300">Payment Method</span>
+            <span id="paymentStatusNotice" class="text-[10px] text-amber-400 font-medium hidden">Add items to enable</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2" id="paymentMethodGrid">
+            <!-- Cash Button -->
+            <button
+              id="payBtnCash"
+              onclick="selectPaymentMethod('CASH')"
+              disabled
+              class="payment-method-btn disabled:opacity-40 disabled:cursor-not-allowed group relative flex flex-col items-center justify-center p-3 rounded-xl border border-slate-700/80 bg-slate-900/90 hover:bg-slate-850 transition duration-150 text-slate-300"
+            >
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500/20 flex items-center justify-center mb-1.5 transition">
+                <i data-lucide="banknote" class="w-4 h-4"></i>
+              </div>
+              <span class="text-xs font-bold">Cash</span>
+              <span class="text-[9px] text-slate-500 font-mono">Instant</span>
+            </button>
+
+            <!-- UPI Button -->
+            <button
+              id="payBtnUpi"
+              onclick="selectPaymentMethod('UPI')"
+              disabled
+              class="payment-method-btn disabled:opacity-40 disabled:cursor-not-allowed group relative flex flex-col items-center justify-center p-3 rounded-xl border border-slate-700/80 bg-slate-900/90 hover:bg-slate-850 transition duration-150 text-slate-300"
+            >
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-500/20 flex items-center justify-center mb-1.5 transition">
+                <i data-lucide="qr-code" class="w-4 h-4"></i>
+              </div>
+              <span class="text-xs font-bold">UPI QR</span>
+              <span class="text-[9px] text-slate-500 font-mono">Dynamic</span>
+            </button>
+
+            <!-- Card Button -->
+            <button
+              id="payBtnCard"
+              onclick="selectPaymentMethod('CARD')"
+              disabled
+              class="payment-method-btn disabled:opacity-40 disabled:cursor-not-allowed group relative flex flex-col items-center justify-center p-3 rounded-xl border border-slate-700/80 bg-slate-900/90 hover:bg-slate-850 transition duration-150 text-slate-300"
+            >
+              <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 group-hover:bg-sky-500/20 flex items-center justify-center mb-1.5 transition">
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+              </div>
+              <span class="text-xs font-bold">Card</span>
+              <span class="text-[9px] text-slate-500 font-mono">POS Swipe</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Cash Section (Only visible when CASH is selected) -->
+        <div id="quickCashSection" class="hidden transition-all duration-300 bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="coins" class="w-3.5 h-3.5"></i> Cash Tendered
+            </span>
+            <span id="changeDueLabel" class="text-xs font-mono font-bold text-slate-400">Change: €0.00</span>
+          </div>
+
+          <!-- Cash Received Input -->
+          <div class="relative">
+            <span class="absolute left-3 top-2 text-slate-400 font-mono text-sm">€</span>
+            <input
+              type="number"
+              id="cashTenderedInput"
+              placeholder="0.00"
+              class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl pl-8 pr-3 py-1.5 text-slate-100 font-mono font-bold text-base outline-none"
+              oninput="handleCashTenderedChange(this.value)"
+            />
+          </div>
+
+          <!-- Quick Cash Denomination Buttons -->
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block mb-1.5">Fast Denominations</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="applyQuickCash('EXACT')" class="bg-slate-800 hover:bg-slate-750 text-slate-200 active:scale-95 text-xs font-bold py-1.5 rounded-lg border border-slate-700 transition">
+                Exact
+              </button>
+              <button onclick="applyQuickCash(100)" class="bg-slate-800 hover:bg-slate-750 text-slate-200 active:scale-95 text-xs font-bold py-1.5 rounded-lg border border-slate-700 transition">
+                €100
+              </button>
+              <button onclick="applyQuickCash(500)" class="bg-slate-800 hover:bg-slate-750 text-slate-200 active:scale-95 text-xs font-bold py-1.5 rounded-lg border border-slate-700 transition">
+                €500
+              </button>
+              <button onclick="applyQuickCash(2000)" class="bg-slate-800 hover:bg-slate-750 text-slate-200 active:scale-95 text-xs font-bold py-1.5 rounded-lg border border-slate-700 transition">
+                €2000
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPI QR Code Live Preview Area (Visible when UPI selected) -->
+        <div id="upiQrSection" class="hidden bg-slate-900/80 border border-slate-800 rounded-2xl p-4 text-center space-y-2">
+          <div class="w-32 h-32 bg-white p-2 rounded-xl mx-auto flex items-center justify-center shadow-lg">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=shopsavy@bank&pn=ShopSavyPOS" alt="UPI QR" class="w-full h-full object-contain" />
+          </div>
+          <p class="text-xs font-semibold text-slate-200">Scan to Pay with Any UPI App</p>
+          <p class="text-[10px] text-slate-400 font-mono">VPA: shopsavy@icici • Auto-detecting</p>
+        </div>
+
+        <!-- Card Machine Reader Status (Visible when Card selected) -->
+        <div id="cardSection" class="hidden bg-slate-900/80 border border-slate-800 rounded-2xl p-4 text-center space-y-2">
+          <div class="w-12 h-12 rounded-full bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto animate-pulse">
+            <i data-lucide="radio" class="w-6 h-6"></i>
+          </div>
+          <p class="text-xs font-semibold text-slate-200">Terminal Ready: Tap / Insert Card</p>
+          <p class="text-[10px] text-slate-400">Card Reader #EDC-8849 Connected</p>
+        </div>
+
+        <!-- SEPARATE UDHAR / STORE CREDIT (CREDIT BOOK) SECTION WITH SAFEGUARDS -->
+        <div class="pt-2 border-t border-surface-border">
+          <div class="bg-amber-950/20 border border-amber-500/30 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                </div>
+                <div>
+                  <h4 class="text-xs font-bold text-amber-200">Udhar / Store Credit</h4>
+                  <p class="text-[10px] text-amber-400/80">Add to Customer Ledger</p>
+                </div>
+              </div>
+
+              <!-- Toggle for Udhar -->
+              <button
+                id="udharToggleBtn"
+                onclick="toggleUdharCredit()"
+                disabled
+                class="disabled:opacity-40 disabled:cursor-not-allowed relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-800 transition-colors duration-200 ease-in-out focus:outline-none"
+                role="switch"
+                aria-checked="false"
+              >
+                <span id="udharToggleCircle" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-slate-400 shadow-lg ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+              </button>
+            </div>
+
+            <!-- Udhar Warning & Details (Shown when active) -->
+            <div id="udharDetails" class="hidden mt-3 pt-2.5 border-t border-amber-500/20 text-xs text-amber-300/90 space-y-2">
+              <div class="flex items-start gap-1.5 text-[11px] leading-tight">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5"></i>
+                <span>Customer KYC required. This will be marked as unpaid in the ledger.</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] bg-amber-950/40 px-2.5 py-1.5 rounded-lg border border-amber-500/20">
+                <span class="text-slate-400">Credit Limit:</span>
+                <span class="font-bold text-amber-300">€500.00 Available</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Checkout Action Area -->
+      <div class="p-4 border-t border-surface-border bg-slate-900/90 shrink-0 space-y-2">
+        <button
+          id="completeSaleBtn"
+          onclick="handleCompleteSale()"
+          disabled
+          class="w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all duration-200 bg-brand-600 hover:bg-brand-500 text-white shadow-glow-indigo active:scale-[0.98] disabled:opacity-40 disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed"
+        >
+          <i data-lucide="check-check" class="w-5 h-5"></i>
+          <span id="completeSaleText">COMPLETE SALE (€0.00)</span>
+        </button>
+
+        <p class="text-center text-[11px] text-slate-500 flex items-center justify-center gap-1">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span>Encrypted POS Transaction • Instant Receipt</span>
+        </p>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: Barcode Scanner Simulation Modal                                 -->
+  <!-- ========================================================================= -->
+  <div id="barcodeModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center">
+            <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-slate-100">Scan Product Barcode</h3>
+        </div>
+        <button onclick="closeBarcodeModal()" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Scanner Visual Simulation -->
+      <div class="relative bg-slate-950 border border-slate-800 rounded-xl h-48 flex flex-col items-center justify-center overflow-hidden">
+        <div class="absolute inset-x-0 h-0.5 bg-rose-500 shadow-[0_0_15px_#f43f5e] animate-bounce"></div>
+        <i data-lucide="barcode" class="w-20 h-20 text-slate-600 mb-2"></i>
+        <p class="text-xs text-slate-400">Aim scanner at barcode or test below</p>
+      </div>
+
+      <div class="space-y-3">
+        <label class="block text-xs font-semibold text-slate-300">Quick Test Barcode</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="simulateScan('MG-070')" class="p-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl border border-slate-700 text-left transition">
+            <p class="text-xs font-bold text-indigo-300">MG-070</p>
+            <p class="text-[10px] text-slate-400">Spicy Ramen Bowl (€14)</p>
+          </button>
+          <button onclick="simulateScan('BV-102')" class="p-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl border border-slate-700 text-left transition">
+            <p class="text-xs font-bold text-indigo-300">BV-102</p>
+            <p class="text-[10px] text-slate-400">Cold Brew Coffee (€4.50)</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: Order Receipt & Success Modal                                     -->
+  <!-- ========================================================================= -->
+  <div id="receiptModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+      
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto shadow-glow-emerald">
+          <i data-lucide="check-circle" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-lg font-bold text-white">Payment Successful!</h3>
+        <p class="text-xs text-slate-400">Invoice <span id="receiptInvoiceNo" class="font-mono text-slate-300">#INV-2025-9801</span> generated</p>
+      </div>
+
+      <!-- Receipt Slip Paper Styling -->
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3 font-mono text-xs text-slate-300">
+        <div class="text-center border-b border-dashed border-slate-800 pb-2.5">
+          <p class="font-bold text-white tracking-wider">SHOPSAVY RETAIL MART</p>
+          <p class="text-[10px] text-slate-500">Terminal 4 • GSTIN: 29ABCDE1234F1Z5</p>
+        </div>
+
+        <!-- Receipt items list -->
+        <div id="receiptItemsList" class="space-y-1 max-h-36 overflow-y-auto py-1">
+          <!-- Rendered in JS -->
+        </div>
+
+        <div class="border-t border-dashed border-slate-800 pt-2 space-y-1 text-[11px]">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Subtotal:</span>
+            <span id="receiptSubtotal">€0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Discount:</span>
+            <span id="receiptDiscount">€0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">GST (5%):</span>
+            <span id="receiptGst">€0.00</span>
+          </div>
+          <div class="flex justify-between text-sm font-bold text-white pt-1 border-t border-slate-800">
+            <span>PAID TOTAL:</span>
+            <span id="receiptPaidTotal" class="text-emerald-400">€0.00</span>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400 pt-1">
+            <span>Payment Mode:</span>
+            <span id="receiptPaymentMode" class="font-bold text-slate-300 uppercase">CASH</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="printReceipt()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border border-slate-700 transition">
+          <i data-lucide="printer" class="w-4 h-4"></i> Print Receipt
+        </button>
+        <button onclick="startNewSale()" class="flex-1 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-glow-indigo transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Next Customer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: New Customer Quick Add Modal                                     -->
+  <!-- ========================================================================= -->
+  <div id="newCustomerModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+        <h4 class="text-sm font-bold text-white">Add New Customer</h4>
+        <button onclick="closeNewCustomerModal()" class="text-slate-400 hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Customer Full Name</label>
+          <input type="text" id="newCustName" placeholder="e.g. Rahul Sharma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-brand-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Phone Number</label>
+          <input type="tel" id="newCustPhone" placeholder="+91 9876543210" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-brand-500 outline-none" />
+        </div>
+      </div>
+      <button onclick="saveNewCustomer()" class="w-full py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition">
+        Save & Select Customer
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- VANILLA JAVASCRIPT LOGIC & REACTIVE STATE                                -->
+  <!-- ========================================================================= -->
+  <script>
+    // Audio synthesizer for POS sound effects (No external audio files needed)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq = 900, type = 'sine', duration = 0.08) {
+      try {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        console.log('Audio feedback:', e);
+      }
+    }
+
+    function playSuccessChime() {
+      playBeep(523.25, 'sine', 0.1);
+      setTimeout(() => playBeep(659.25, 'sine', 0.1), 100);
+      setTimeout(() => playBeep(783.99, 'sine', 0.2), 200);
+    }
+
+    // Comprehensive Inventory Database with the requested MG-070 & diverse categories
+    const PRODUCTS = [
+      {
+        id: 'MG-070',
+        name: 'Spicy Ramen Bowl',
+        category: 'Snacks',
+        price: 14.00,
+        stock: 3,
+        sku: 'MG-070',
+        badge: 'Popular',
+        image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&auto=format&fit=crop&q=80'
+      },
+      {
+        id: 'BV-101',
+        name: 'Artisan Cold Brew',
+        category: 'Beverages',
+        price: 4.50,
+        stock: 18,
+        sku: 'BV-101',
+        image: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=400&auto=format&fit=crop&q=80'
+      },
+      {
+        id: 'BV-102',
+        name: 'Organic Matcha Latte',
+        category: 'Beverages',
+        price: 5.20,
+        stock: 12,
+        sku: 'BV-102',
+        image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=400&auto=format&fit=crop&q=80'
+      },
+      {
+        id: 'DY-201',
+        name: 'Greek Yogurt 500g',
+        category: 'Dairy',
+        price: 3.80,
+        stock: 8,
+        sku: 'DY-201',
+        image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&auto=format&fit=crop&q=80'
+      },
+      {
+        id: 'DY-202',
+        name: 'Farm Butter 250g',
+        category: 'Dairy',
+        price: 4.00,
+        stock: 15,
+        sku: 'DY-202',
+        image: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=400&auto=format&fit=crop&q=80'
+      },
+      {
+        id: 'SN-301',
+        name: 'Truffle Potato Crisps',
+        category: 'Snacks',
+        price: 6.50,
+        stock: 24,
+        sku: 'SN-301',
+        image: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&auto=format&fit=crop&q=80'
+      },
+      {
+        id: 'ST-401',
+        name: 'Organic Basmati Rice 1kg',
+        category: 'Staples',
+        price: 8.50,
+        stock: 30,
+        sku: 'ST-401',
+        image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&auto=format&fit=crop&q=80'
+      },
+      {
+        id: 'ST-402',
+        name: 'Extra Virgin Olive Oil 500ml',
+        category: 'Staples',
+        price: 12.00,
+        stock: 10,
+        sku: 'ST-402',
+        image: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&auto=format&fit=crop&q=80'
+      }
+    ];
+
+    const CATEGORIES = ['All', 'Beverages', 'Dairy', 'Snacks', 'Staples'];
+
+    // Reactive State Store
+    const state = {
+      selectedCategory: 'All',
+      searchQuery: '',
+      cart: [], // { id, name, price, sku, qty, image }
+      discountType: 'FLAT', // 'FLAT' or 'PCT'
+      discountValue: 0,
+      paymentMethod: null, // 'CASH', 'UPI', 'CARD', 'UDHAR'
+      cashTendered: '',
+      isUdharActive: false,
+      parkedOrders: []
+    };
+
+    // Initialize application on load
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCategories();
+      renderProducts();
+      renderCart();
+      startClock();
+      lucide.createIcons();
+
+      // Keyboard hotkeys
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'F2') {
+          e.preventDefault();
+          document.getElementById('productSearchInput').focus();
+        }
+      });
+    });
+
+    // Real-time Clock
+    function startClock() {
+      const update = () => {
+        const now = new Date();
+        document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    // Category Tabs Rendering
+    function renderCategories() {
+      const container = document.getElementById('categoryContainer');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.selectedCategory === cat;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
+              isActive
+                ? 'bg-brand-600 text-white shadow-glow-indigo'
+                : 'bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-surface-border'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val.toLowerCase().trim();
+      renderProducts();
+    }
+
+    // Product Grid Rendering
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const filtered = PRODUCTS.filter(p => {
+        const matchesCat = state.selectedCategory === 'All' || p.category === state.selectedCategory;
+        const matchesQuery = !state.searchQuery || 
+          p.name.toLowerCase().includes(state.searchQuery) ||
+          p.sku.toLowerCase().includes(state.searchQuery) ||
+          p.category.toLowerCase().includes(state.searchQuery);
+        return matchesCat && matchesQuery;
+      });
+
+      document.getElementById('productCountLabel').textContent = `Showing ${filtered.length} products`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center text-slate-500">
+            <i data-lucide="package-search" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+            <p class="text-sm font-medium">No matching products found</p>
+            <p class="text-xs">Try adjusting your search or category filter</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const inCart = state.cart.find(item => item.id === p.id);
+        return `
+          <div
+            onclick="addToCart('${p.id}')"
+            class="group cursor-pointer bg-slate-900/90 hover:bg-slate-850 border ${
+              inCart ? 'border-brand-500/70 shadow-glow-indigo ring-1 ring-brand-500/30' : 'border-surface-border hover:border-slate-700'
+            } rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+          >
+            <!-- Product Image with badges -->
+            <div class="relative h-28 w-full bg-slate-950 overflow-hidden">
+              <img
+                src="${p.image}"
+                alt="${p.name}"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                onerror="this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&auto=format&fit=crop&q=80'"
+              />
+              <span class="absolute top-2 left-2 bg-slate-950/80 backdrop-blur-md text-[10px] font-mono font-bold text-slate-300 px-2 py-0.5 rounded-md border border-slate-700/80">
+                ${p.sku}
+              </span>
+              <span class="absolute top-2 right-2 ${p.stock <= 3 ? 'bg-amber-500/90 text-slate-950' : 'bg-slate-900/80 text-emerald-400'} text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-md">
+                ${p.stock} in stock
+              </span>
+            </div>
+
+            <!-- Product Meta -->
+            <div class="p-3 flex-1 flex flex-col justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-100 line-clamp-1 group-hover:text-brand-400 transition">${p.name}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">${p.category}</p>
+              </div>
+
+              <div class="mt-2.5 flex items-center justify-between pt-2 border-t border-slate-800">
+                <span class="text-sm font-extrabold font-mono text-white">€${p.price.toFixed(2)}</span>
+                <span class="w-6 h-6 rounded-lg ${inCart ? 'bg-brand-600 text-white' : 'bg-slate-800 text-slate-300 group-hover:bg-brand-600 group-hover:text-white'} flex items-center justify-center text-xs font-bold transition">
+                  ${inCart ? inCart.qty : '+'}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // Cart Management
+    function addToCart(productId) {
+      playBeep(920, 'sine', 0.08);
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = state.cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          sku: product.sku,
+          image: product.image,
+          qty: 1
+        });
+      }
+
+      renderCart();
+      renderProducts();
+    }
+
+    function updateItemQty(productId, delta) {
+      const item = state.cart.find(i => i.id === productId);
+      if (!item) return;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        removeFromCart(productId);
+      } else {
+        playBeep(750, 'sine', 0.05);
+        renderCart();
+        renderProducts();
+      }
+    }
+
+    function removeFromCart(productId) {
+      playBeep(450, 'sawtooth', 0.08);
+      state.cart = state.cart.filter(i => i.id !== productId);
+      renderCart();
+      renderProducts();
+    }
+
+    function clearCart() {
+      if (state.cart.length === 0) return;
+      playBeep(350, 'sawtooth', 0.12);
+      state.cart = [];
+      state.discountValue = 0;
+      state.cashTendered = '';
+      state.paymentMethod = null;
+      state.isUdharActive = false;
+      document.getElementById('discountInput').value = '0';
+      document.getElementById('cashTenderedInput').value = '';
+      renderCart();
+      renderProducts();
+    }
+
+    // Calculate totals & Render Cart Center Column
+    function renderCart() {
+      const cartContainer = document.getElementById('cartContentArea');
+      const cartCountBadge = document.getElementById('cartCountBadge');
+      const holdBtn = document.getElementById('holdCartBtn');
+      const clearBtn = document.getElementById('clearCartBtn');
+
+      const totalItems = state.cart.reduce((acc, item) => acc + item.qty, 0);
+      cartCountBadge.textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+
+      const hasItems = state.cart.length > 0;
+      holdBtn.disabled = !hasItems;
+      clearBtn.disabled = !hasItems;
+
+      if (!hasItems) {
+        cartContainer.innerHTML = `
+          <div class="my-auto py-12 flex flex-col items-center justify-center text-center px-4">
+            <div class="w-16 h-16 rounded-3xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 mb-3 shadow-inner">
+              <i data-lucide="shopping-cart" class="w-8 h-8 text-slate-500"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-200">Cart is empty</h3>
+            <p class="text-xs text-slate-400 max-w-[220px] mt-1">Scan a barcode or click any product on the left to start billing.</p>
+            
+            <div class="mt-4 px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-[11px] font-medium flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Try clicking <strong>MG-070 (€14)</strong> to test</span>
+            </div>
+          </div>
+        `;
+      } else {
+        cartContainer.innerHTML = `
+          <div class="space-y-2.5">
+            ${state.cart.map(item => {
+              const itemTotal = item.price * item.qty;
+              return `
+                <div class="bg-slate-900/90 border border-surface-border rounded-xl p-3 flex items-center gap-3 transition hover:border-slate-700">
+                  <img src="${item.image}" alt="${item.name}" class="w-11 h-11 rounded-lg object-cover bg-slate-950 shrink-0 border border-slate-800" />
+                  
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                      <h4 class="text-xs font-semibold text-white truncate">${item.name}</h4>
+                      <button onclick="removeFromCart('${item.id}')" class="text-slate-500 hover:text-rose-400 p-0.5 transition" title="Remove item">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 font-mono">SKU: ${item.sku} • €${item.price.toFixed(2)} ea</p>
+
+                    <div class="mt-2 flex items-center justify-between">
+                      <!-- Stepper Controls -->
+                      <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5">
+                        <button onclick="updateItemQty('${item.id}', -1)" class="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-white rounded hover:bg-slate-800 text-xs font-bold transition">-</button>
+                        <span class="w-7 text-center font-mono font-bold text-xs text-white">${item.qty}</span>
+                        <button onclick="updateItemQty('${item.id}', 1)" class="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-white rounded hover:bg-slate-800 text-xs font-bold transition">+</button>
+                      </div>
+
+                      <span class="text-xs font-mono font-bold text-slate-100">€${itemTotal.toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // Calculate financials
+      const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      
+      let discount = 0;
+      if (state.discountType === 'FLAT') {
+        discount = Math.min(state.discountValue, subtotal);
+      } else {
+        discount = (subtotal * Math.min(state.discountValue, 100)) / 100;
+      }
+
+      const taxableAmount = Math.max(0, subtotal - discount);
+      const gst = taxableAmount * 0.05; // 5% GST
+      const grandTotal = taxableAmount + gst;
+
+      // Update UI displays
+      document.getElementById('subtotalDisplay').textContent = `€${subtotal.toFixed(2)}`;
+      document.getElementById('discountDisplay').textContent = `-€${discount.toFixed(2)}`;
+      document.getElementById('taxDisplay').textContent = `€${gst.toFixed(2)}`;
+      document.getElementById('grandTotalDisplay').textContent = `€${grandTotal.toFixed(2)}`;
+      document.getElementById('completeSaleText').textContent = `COMPLETE SALE (€${grandTotal.toFixed(2)})`;
+
+      // Update payment buttons & checkout states
+      updatePaymentControls(hasItems, grandTotal);
+      lucide.createIcons();
+    }
+
+    // Payment Section Behavior & State Enabling
+    function updatePaymentControls(hasItems, grandTotal) {
+      const paymentButtons = document.querySelectorAll('.payment-method-btn');
+      const udharToggleBtn = document.getElementById('udharToggleBtn');
+      const completeSaleBtn = document.getElementById('completeSaleBtn');
+      const notice = document.getElementById('paymentStatusNotice');
+
+      if (!hasItems) {
+        paymentButtons.forEach(btn => {
+          btn.disabled = true;
+          btn.classList.remove('border-brand-500', 'bg-brand-600/10', 'ring-1', 'ring-brand-500');
+        });
+        udharToggleBtn.disabled = true;
+        completeSaleBtn.disabled = true;
+        notice.classList.remove('hidden');
+
+        // Hide contextual payment drawers
+        document.getElementById('quickCashSection').classList.add('hidden');
+        document.getElementById('upiQrSection').classList.add('hidden');
+        document.getElementById('cardSection').classList.add('hidden');
+        document.getElementById('udharDetails').classList.add('hidden');
+        state.paymentMethod = null;
+        state.isUdharActive = false;
+        setUdharSwitchUI(false);
+      } else {
+        paymentButtons.forEach(btn => btn.disabled = false);
+        udharToggleBtn.disabled = false;
+        notice.classList.add('hidden');
+
+        // If no payment method selected, default to CASH
+        if (!state.paymentMethod && !state.isUdharActive) {
+          selectPaymentMethod('CASH');
+        }
+
+        // Enable complete sale button if payment conditions are satisfied
+        completeSaleBtn.disabled = false;
+      }
+    }
+
+    function selectPaymentMethod(method) {
+      if (state.cart.length === 0) return;
+      playBeep(850, 'sine', 0.05);
+
+      state.paymentMethod = method;
+      state.isUdharActive = false;
+      setUdharSwitchUI(false);
+      document.getElementById('udharDetails').classList.add('hidden');
+
+      // Update button visual styles
+      const btns = {
+        CASH: document.getElementById('payBtnCash'),
+        UPI: document.getElementById('payBtnUpi'),
+        CARD: document.getElementById('payBtnCard')
+      };
+
+      Object.keys(btns).forEach(key => {
+        const btn = btns[key];
+        if (key === method) {
+          btn.classList.add('border-brand-500', 'bg-brand-600/20', 'ring-2', 'ring-brand-500/40', 'text-white');
+          btn.classList.remove('bg-slate-900/90', 'text-slate-300');
+        } else {
+          btn.classList.remove('border-brand-500', 'bg-brand-600/20', 'ring-2', 'ring-brand-500/40', 'text-white');
+          btn.classList.add('bg-slate-900/90', 'text-slate-300');
+        }
+      });
+
+      // Contextual panels: Show quick cash buttons ONLY on Cash
+      document.getElementById('quickCashSection').classList.toggle('hidden', method !== 'CASH');
+      document.getElementById('upiQrSection').classList.toggle('hidden', method !== 'UPI');
+      document.getElementById('cardSection').classList.toggle('hidden', method !== 'CARD');
+
+      if (method === 'CASH') {
+        applyQuickCash('EXACT');
+      }
+    }
+
+    // Quick Cash Helpers
+    function getGrandTotal() {
+      const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      let discount = state.discountType === 'FLAT' ? Math.min(state.discountValue, subtotal) : (subtotal * Math.min(state.discountValue, 100)) / 100;
+      return (Math.max(0, subtotal - discount) * 1.05);
+    }
+
+    function applyQuickCash(amount) {
+      const grandTotal = getGrandTotal();
+      let val = 0;
+      if (amount === 'EXACT') {
+        val = grandTotal;
+      } else {
+        val = Number(amount);
+      }
+
+      state.cashTendered = val.toFixed(2);
+      document.getElementById('cashTenderedInput').value = val.toFixed(2);
+      updateChangeCalculation();
+    }
+
+    function handleCashTenderedChange(val) {
+      state.cashTendered = val;
+      updateChangeCalculation();
+    }
+
+    function updateChangeCalculation() {
+      const grandTotal = getGrandTotal();
+      const tendered = parseFloat(state.cashTendered) || 0;
+      const change = Math.max(0, tendered - grandTotal);
+      const label = document.getElementById('changeDueLabel');
+      label.textContent = `Change: €${change.toFixed(2)}`;
+
+      if (tendered >= grandTotal && grandTotal > 0) {
+        label.classList.add('text-emerald-400');
+        label.classList.remove('text-slate-400', 'text-rose-400');
+      } else if (tendered < grandTotal && tendered > 0) {
+        label.textContent = `Due: €${(grandTotal - tendered).toFixed(2)}`;
+        label.classList.add('text-rose-400');
+        label.classList.remove('text-slate-400', 'text-emerald-400');
+      } else {
+        label.classList.add('text-slate-400');
+        label.classList.remove('text-emerald-400', 'text-rose-400');
+      }
+    }
+
+    // Udhar / Credit Toggle Logic
+    function toggleUdharCredit() {
+      if (state.cart.length === 0) return;
+      playBeep(600, 'sine', 0.08);
+
+      state.isUdharActive = !state.isUdharActive;
+      setUdharSwitchUI(state.isUdharActive);
+
+      if (state.isUdharActive) {
+        state.paymentMethod = 'UDHAR';
+        // Deselect standard payment buttons
+        document.querySelectorAll('.payment-method-btn').forEach(btn => {
+          btn.classList.remove('border-brand-500', 'bg-brand-600/20', 'ring-2', 'ring-brand-500/40', 'text-white');
+        });
+        document.getElementById('quickCashSection').classList.add('hidden');
+        document.getElementById('upiQrSection').classList.add('hidden');
+        document.getElementById('cardSection').classList.add('hidden');
+        document.getElementById('udharDetails').classList.remove('hidden');
+      } else {
+        document.getElementById('udharDetails').classList.add('hidden');
+        selectPaymentMethod('CASH');
+      }
+    }
+
+    function setUdharSwitchUI(isActive) {
+      const toggle = document.getElementById('udharToggleBtn');
+      const circle = document.getElementById('udharToggleCircle');
+      if (isActive) {
+        toggle.classList.remove('bg-slate-800');
+        toggle.classList.add('bg-amber-500');
+        circle.classList.remove('translate-x-0', 'bg-slate-400');
+        circle.classList.add('translate-x-4', 'bg-slate-950');
+      } else {
+        toggle.classList.add('bg-slate-800');
+        toggle.classList.remove('bg-amber-500');
+        circle.classList.add('translate-x-0', 'bg-slate-400');
+        circle.classList.remove('translate-x-4', 'bg-slate-950');
+      }
+    }
+
+    // Discount handling
+    function setDiscountMode(mode) {
+      state.discountType = mode;
+      const flatBtn = document.getElementById('discountFlatBtn');
+      const pctBtn = document.getElementById('discountPctBtn');
+
+      if (mode === 'FLAT') {
+        flatBtn.className = 'px-1.5 py-0.5 rounded bg-brand-600 text-white font-medium';
+        pctBtn.className = 'px-1.5 py-0.5 rounded text-slate-400 hover:text-white font-medium';
+      } else {
+        pctBtn.className = 'px-1.5 py-0.5 rounded bg-brand-600 text-white font-medium';
+        flatBtn.className = 'px-1.5 py-0.5 rounded text-slate-400 hover:text-white font-medium';
+      }
+      renderCart();
+    }
+
+    function handleDiscountChange(val) {
+      state.discountValue = Math.max(0, parseFloat(val) || 0);
+      renderCart();
+    }
+
+    // Complete Sale & Invoice Generation
+    function handleCompleteSale() {
+      if (state.cart.length === 0) return;
+      playSuccessChime();
+
+      const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const discount = state.discountType === 'FLAT' ? Math.min(state.discountValue, subtotal) : (subtotal * Math.min(state.discountValue, 100)) / 100;
+      const taxable = Math.max(0, subtotal - discount);
+      const gst = taxable * 0.05;
+      const grandTotal = taxable + gst;
+
+      // Populate Receipt Modal
+      const invoiceNo = `#INV-2025-${Math.floor(1000 + Math.random() * 9000)}`;
+      document.getElementById('receiptInvoiceNo').textContent = invoiceNo;
+      document.getElementById('receiptSubtotal').textContent = `€${subtotal.toFixed(2)}`;
+      document.getElementById('receiptDiscount').textContent = `-€${discount.toFixed(2)}`;
+      document.getElementById('receiptGst').textContent = `€${gst.toFixed(2)}`;
+      document.getElementById('receiptPaidTotal').textContent = `€${grandTotal.toFixed(2)}`;
+      document.getElementById('receiptPaymentMode').textContent = state.isUdharActive ? 'STORE CREDIT (UDHAR)' : (state.paymentMethod || 'CASH');
+
+      const itemsList = document.getElementById('receiptItemsList');
+      itemsList.innerHTML = state.cart.map(item => `
+        <div class="flex justify-between py-0.5">
+          <span class="truncate">${item.qty}x ${item.name}</span>
+          <span>€${(item.price * item.qty).toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('receiptModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function startNewSale() {
+      document.getElementById('receiptModal').classList.add('hidden');
+      clearCart();
+    }
+
+    function printReceipt() {
+      window.print();
+    }
+
+    // Park & Hold Orders
+    function parkCurrentCart() {
+      if (state.cart.length === 0) return;
+      playBeep(650, 'sine', 0.1);
+      state.parkedOrders.push({
+        id: `PARK-${Date.now()}`,
+        time: new Date().toLocaleTimeString(),
+        items: [...state.cart],
+        total: getGrandTotal()
+      });
+      state.cart = [];
+      document.getElementById('parkedCountBadge').textContent = state.parkedOrders.length;
+      renderCart();
+      renderProducts();
+      alert(`Cart has been parked securely! Total parked: ${state.parkedOrders.length}`);
+    }
+
+    function toggleParkedOrders() {
+      if (state.parkedOrders.length === 0) {
+        alert('No orders are currently parked.');
+        return;
+      }
+      const restored = state.parkedOrders.pop();
+      state.cart = restored.items;
+      document.getElementById('parkedCountBadge').textContent = state.parkedOrders.length;
+      renderCart();
+      renderProducts();
+      alert(`Restored parked order from ${restored.time}`);
+    }
+
+    // Barcode Scanner Modal Helpers
+    function openBarcodeModal() {
+      document.getElementById('barcodeModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeBarcodeModal() {
+      document.getElementById('barcodeModal').classList.add('hidden');
+    }
+
+    function simulateScan(sku) {
+      closeBarcodeModal();
+      addToCart(sku);
+    }
+
+    // Customer Quick Add Helpers
+    function openNewCustomerModal() {
+      document.getElementById('newCustomerModal').classList.remove('hidden');
+    }
+    function closeNewCustomerModal() {
+      document.getElementById('newCustomerModal').classList.add('hidden');
+    }
+    function saveNewCustomer() {
+      const name = document.getElementById('newCustName').value.trim();
+      const phone = document.getElementById('newCustPhone').value.trim();
+      if (!name) return;
+      
+      const select = document.getElementById('customerSelect');
+      const opt = document.createElement('option');
+      opt.value = `cust-${Date.now()}`;
+      opt.textContent = `⭐ ${name} (${phone || 'No phone'})`;
+      opt.selected = true;
+      select.appendChild(opt);
+      
+      document.getElementById('newCustName').value = '';
+      document.getElementById('newCustPhone').value = '';
+      closeNewCustomerModal();
+    }
+  </script>
+</body>
+</html>

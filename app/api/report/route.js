@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server";
 import { MongoClient } from "mongodb";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request) {
-  const reportWaleBhiya = new MongoClient(
-    "mongodb+srv://abhigoud198484:snapcode09@cluster0.hkwptbc.mongodb.net/"
-  );
+  const uri =
+    process.env.MONGODB_URI ||
+    "mongodb+srv://abhigoud198484:snapcode09@cluster0.hkwptbc.mongodb.net/";
+  const dbName = process.env.MONGODB_DB || "inventory";
+
+  const reportWaleBhiya = new MongoClient(uri);
 
   try {
     await reportWaleBhiya.connect();
 
-    const db = reportWaleBhiya.db("inventory");
+    const db = reportWaleBhiya.db(dbName);
     const collection = db.collection("reports");
 
     const data = await request.json();

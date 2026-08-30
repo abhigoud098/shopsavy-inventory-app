@@ -1,92 +1,214 @@
-'use client'
+// app/guide/page.js - Retail OS User Manual & POS Keyboard Shortcuts
+"use client";
 
-import styles from './guide.module.css'
+import React from "react";
+import Icons from "@/components/Icons";
 
-export default function Guide() {
+export default function GuidePage() {
+  const shortcuts = [
+    { key: "F2", action: "Quick Launch POS Billing Terminal" },
+    { key: "Ctrl + K", action: "Global Universal Search (Products, Bills, Customers)" },
+    { key: "/", action: "Focus search bar from anywhere" },
+    { key: "Esc", action: "Close any active modal or search dialog" },
+    { key: "Enter", action: "Confirm scan / Add manual barcode" },
+    { key: "Ctrl + P", action: "Print 80mm / 58mm Thermal Slip" },
+  ];
+
+  const workflows = [
+    {
+      title: "1. Rapid POS Billing Checkout",
+      steps: [
+        "Press F2 to open the checkout terminal.",
+        "Scan barcodes with your USB handheld scanner or click the Camera button to scan with your phone/webcam.",
+        "Select a customer to attach loyalty points and check their Udhar balance.",
+        "Choose payment mode (Cash, UPI with live dynamic QR, Card, or Udhar).",
+        "Click Complete Sale. The thermal receipt pops up instantly and stock decreases atomically.",
+      ],
+    },
+    {
+      title: "2. Customer Udhar & WhatsApp Ledger",
+      steps: [
+        "During POS sale, select customer and choose 'Udhar' payment mode.",
+        "The customer's balance updates in their ledger.",
+        "Open Customers & Udhar to view their account statement.",
+        "Click 'Reminder' to open a pre-formatted WhatsApp payment link directly with balance due.",
+        "Click 'Receive Pay' when the customer repays their Udhar.",
+      ],
+    },
+    {
+      title: "3. Purchase Orders & Stock Receiving",
+      steps: [
+        "Identify low stock items from the dashboard or click 'Auto-Generate Low Stock PO'.",
+        "Dispatch PO to the vendor (e.g. Sharma Distributors).",
+        "When delivery arrives, click 'Receive & Add to Stock'.",
+        "Verify quantities received. Stock increments atomically and the Stock Movement Ledger logs the PURCHASE record.",
+      ],
+    },
+    {
+      title: "4. Physical Stock Audit & Reconciliation",
+      steps: [
+        "Open Stock Counts to start an audit session.",
+        "Enter physical counts counted on store shelves.",
+        "Select discrepancy reasons (Damaged, Missing/Theft, Counting correction).",
+        "Click 'Apply Adjustments' to reconcile system quantities with real world inventory.",
+      ],
+    },
+  ];
+
   return (
-    <>
-      <div className={styles.content}>
-        <h1>👋 Welcome to ShopEase</h1>
-        <p className={styles.subtitle}>This app helps you manage your shop easily — no need to write everything in a notebook anymore!
-          You can check your stock, prices, and orders — all in one place.</p>
-        <div className={styles.guideCard}>
-          <h2><span className={styles.icon}>1</span> Login and Signup</h2>
-          <p>If you already have an account:</p>
-          <p>Just enter your name, email, and password, then click Login.</p>
-          <p>Next time, it will open automatically — you won’t need to log in again.</p>
-          <br />
-          <p>If you are new:</p>
-          <p>Click Sign Up, fill in your details, and create your account.</p>
-          <p>That’s it — your shop will be ready to manage!</p>
-        </div>
-
-        <div className={styles.guideCard}>
-          <h2><span className={styles.icon}>2</span>Dashboard (Main Page)</h2>
-          <p>Once you log in, you’ll see the Dashboard.</p>
-          <p>Here’s what each part means:</p>
-          <br />
-          <p><strong>🔍 Search Bar (at the top)</strong></p>
-          <p>Type the name of any product — you’ll see its quantity and price quickly.</p>
-          <br />
-          <p><strong>📦 3 Main Boxes</strong></p>
-          <p><strong>Total Products –</strong> shows how many different items your shop has.</p>
-          <p><strong>Low Stock Items –</strong> shows how many products have less than 10 in quantity.</p>
-          <p><strong>Total Cost –</strong> shows how much your shop’s total stock is worth.</p>
-          <br />
-          <p><strong>📋 Orders Section (left box)</strong></p>
-          <p>Here you can add, delete, or update orders.</p>
-          <p>Every order shows Customer Name and Total Price.</p>
-          <p>You can see all your previous orders until you delete them.</p>
-          <br />
-          <p><strong>⚠️ Low Stock Section (right box)</strong></p>
-          <p>Shows all products with less than 10 left in stock.</p>
-          <p>You can quickly see their quantity and price — so you know what to restock soon.</p>
-        </div>
-
-        <div className={styles.guideCard}>
-          <h2><span className={styles.icon}>3</span>Side Menu (on the left)</h2>
-          <p>Use the side menu to move between pages easily:</p>
-          <ol>
-            <li><p>🏠 Dashboard – main page</p></li>
-            <li><p>📋 Products – view and edit all your products</p></li>
-            <li><p>🧾 Reports – send messages to the developers</p></li>
-            <li><p>📘 Guide – this help page</p></li>
-          </ol>
-        </div>
-
-        <div className={styles.guideCard}>
-          <h2><span className={styles.icon}>4</span>Products Page</h2>
-          <p>This page shows all your shop items.</p>
-          <br />
-          <p>You can:</p>
-          <p>➕ Add a Product: enter name, quantity, and price</p>
-          <p>🖊️ Edit a Product: change quantity or price anytime</p>
-          <p>❌ Delete a Product: remove old or unused items</p>
-          <br />
-          <p>Everything you update here will automatically reflect in the Dashboard.</p>
-        </div>
-
-        <div className={styles.guideCard}>
-          <h2><span className={styles.icon}>5</span>Report Page</h2>
-          <p>If something isn’t working, or you have a suggestion, go to the Report Page.</p>
-          <p>Just write your message and click Send.</p>
-          <p>Our team will read it and help you as soon as possible.</p>
-        </div>
-
-        <div className={styles.tipBox}>
-          <h3>💡 Tips for Easy Use</h3>
-          <ul>
-            <li><p>Don’t worry — you can’t break anything! Try clicking around to learn.</p></li>
-            <li><p>Keep your products updated — this helps the dashboard show correct numbers.</p></li>
-            <li><p>Use the search bar if you have many products. It’s faster than scrolling.</p></li>
-            <li><p>Check Low Stock Items daily so you never run out of stock.</p></li>
-          </ul>
-        </div>
-
-        <div className={styles.footer}>
-          <p>Need more help? Contact abhigoud198484@gmail.com</p>
+    <div className="guide-page">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">ShopSavy Retail OS Operating Guide</h1>
+          <p className="page-subtitle">
+            Everything you need to master split-second POS billing, stock auditing, supplier procurement, and Udhar ledgers
+          </p>
         </div>
       </div>
-    </>
+
+      {/* Keyboard Shortcuts Card */}
+      <div className="retail-card">
+        <h2 className="card-title">⚡ High-Speed POS Keyboard Shortcuts</h2>
+        <p className="card-sub" style={{ marginBottom: "16px" }}>
+          Cashiers can bill customers without touching the mouse
+        </p>
+
+        <div className="shortcuts-grid">
+          {shortcuts.map((sc, idx) => (
+            <div key={idx} className="shortcut-card">
+              <span className="kbd-badge">{sc.key}</span>
+              <span className="shortcut-action">{sc.action}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Core Workflows */}
+      <div className="workflows-grid" style={{ marginTop: "20px" }}>
+        {workflows.map((wf, idx) => (
+          <div key={idx} className="retail-card wf-card">
+            <h3 className="wf-title">{wf.title}</h3>
+            <ol className="wf-list">
+              {wf.steps.map((step, sIdx) => (
+                <li key={sIdx}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+
+      <style jsx>{`
+        .guide-page {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .shortcuts-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          gap: 12px;
+        }
+
+        .shortcut-card {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          background: var(--bg-muted, #f8fafc);
+          border: 1px solid var(--border-subtle, #e2e8f0);
+          padding: 12px 14px;
+          border-radius: 8px;
+          transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .kbd-badge {
+          background: var(--bg-card, #ffffff);
+          border: 1px solid var(--border-strong, #cbd5e1);
+          padding: 4px 10px;
+          border-radius: 6px;
+          font-family: monospace;
+          font-weight: 800;
+          font-size: 13px;
+          color: var(--primary, #4f46e5);
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .shortcut-action {
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--text-main, #0f172a);
+        }
+
+        .workflows-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          gap: 16px;
+        }
+
+        .wf-card {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          background: var(--bg-card, #ffffff);
+          border: 1px solid var(--border-subtle, #e2e8f0);
+          border-radius: 12px;
+          padding: 20px;
+        }
+
+        .wf-title {
+          font-size: 15px;
+          font-weight: 700;
+          color: var(--text-main, #0f172a);
+          border-bottom: 1px solid var(--border-subtle, #f1f5f9);
+          padding-bottom: 8px;
+        }
+
+        .wf-list {
+          padding-left: 18px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          font-size: 13px;
+          color: var(--text-body, #334155);
+          line-height: 1.6;
+        }
+
+        .wf-list li {
+          color: var(--text-body, #334155);
+        }
+
+        /* Explicit Dark Mode Overrides */
+        :global([data-theme="dark"]) .shortcut-card {
+          background: #111827 !important;
+          border-color: #1f2937 !important;
+        }
+
+        :global([data-theme="dark"]) .kbd-badge {
+          background: #1e293b !important;
+          border-color: #374151 !important;
+          color: #818cf8 !important;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+        }
+
+        :global([data-theme="dark"]) .shortcut-action {
+          color: #f8fafc !important;
+        }
+
+        :global([data-theme="dark"]) .wf-card {
+          background: #111827 !important;
+          border-color: #1f2937 !important;
+        }
+
+        :global([data-theme="dark"]) .wf-title {
+          color: #f8fafc !important;
+          border-bottom-color: #1f2937 !important;
+        }
+
+        :global([data-theme="dark"]) .wf-list,
+        :global([data-theme="dark"]) .wf-list li {
+          color: #cbd5e1 !important;
+        }
+      `}</style>
+    </div>
   );
 }
