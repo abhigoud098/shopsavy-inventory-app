@@ -104,6 +104,6 @@ http://localhost:3000
 ---
 
 ## 📞 Support & Inquiries
-- **Developer**: Abhi Goud
+- **Developer**: Abhishek Goud
 - **Email**: abhigoud198484@gmail.com
 - **Demo**: [ShopSavy Live](https://stocksavy.vercel.app/)
