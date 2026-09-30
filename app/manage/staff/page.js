@@ -106,16 +106,16 @@ export default function StaffPage() {
 
               <div className="staff-info-box">
                 <div className="info-line">
-                  <span>Phone:</span>
+                  <span className="info-label">Phone:</span>
                   <strong>{s.phone}</strong>
                 </div>
                 <div className="info-line">
-                  <span>Email:</span>
-                  <span>{s.email}</span>
+                  <span className="info-label">Email:</span>
+                  <span className="info-value">{s.email}</span>
                 </div>
                 <div className="info-line">
-                  <span>Passcode PIN:</span>
-                  <span style={{ fontFamily: "monospace" }}>•••• ({s.pin})</span>
+                  <span className="info-label">Passcode PIN:</span>
+                  <span className="info-value" style={{ fontFamily: "monospace" }}>•••• ({s.pin})</span>
                 </div>
               </div>
 
@@ -287,13 +287,18 @@ export default function StaffPage() {
         }
 
         .staff-card {
+          background: var(--bg-card, #ffffff);
+          border: 1px solid var(--border-subtle, #e2e8f0);
+          border-radius: var(--radius-lg, 12px);
+          padding: 16px;
           display: flex;
           flex-direction: column;
           gap: 12px;
+          transition: all 0.2s ease;
         }
 
         .staff-current {
-          border-color: #4f46e5;
+          border-color: var(--primary, #4f46e5);
           box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
         }
 
@@ -304,40 +309,46 @@ export default function StaffPage() {
         }
 
         .staff-avatar {
-          font-size: 28px;
-          background: #f1f5f9;
+          font-size: 26px;
+          background: var(--bg-muted, #f1f5f9);
+          border: 1px solid var(--border-subtle, #e2e8f0);
           width: 44px;
           height: 44px;
           border-radius: 22px;
           display: flex;
           align-items: center;
           justify-content: center;
+          flex-shrink: 0;
         }
 
         .staff-name {
           font-size: 14px;
           font-weight: 700;
-          color: #0f172a;
+          color: var(--text-main, #0f172a);
+          margin: 0;
         }
 
         .active-user-pill {
           font-size: 9px;
           font-weight: 700;
-          color: #4f46e5;
-          background: #eef2ff;
+          color: var(--primary, #4f46e5);
+          background: var(--primary-light, #eef2ff);
+          border: 1px solid rgba(79, 70, 229, 0.2);
           padding: 2px 6px;
           border-radius: 4px;
+          white-space: nowrap;
         }
 
         .staff-role {
           font-size: 11px;
           font-weight: 700;
-          color: #64748b;
+          color: var(--text-muted, #64748b);
           text-transform: uppercase;
         }
 
         .staff-info-box {
-          background: #f8fafc;
+          background: var(--bg-muted, #f8fafc);
+          border: 1px solid var(--border-subtle, #e2e8f0);
           border-radius: 8px;
           padding: 8px 12px;
           display: flex;
@@ -349,18 +360,22 @@ export default function StaffPage() {
           display: flex;
           justify-content: space-between;
           font-size: 12px;
-          color: #64748b;
+          color: var(--text-muted, #64748b);
         }
 
         .info-line strong {
-          color: #1e293b;
+          color: var(--text-main, #1e293b);
+        }
+
+        .info-line .info-value {
+          color: var(--text-body, #334155);
         }
 
         .staff-card-footer {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          border-top: 1px solid #e2e8f0;
+          border-top: 1px solid var(--border-subtle, #e2e8f0);
           padding-top: 10px;
         }
 
@@ -380,7 +395,8 @@ export default function StaffPage() {
         }
 
         .modal-box {
-          background: #ffffff;
+          background: var(--bg-card, #ffffff);
+          border: 1px solid var(--border-subtle, #e2e8f0);
           border-radius: 12px;
           max-width: 480px;
           width: 100%;
@@ -393,21 +409,102 @@ export default function StaffPage() {
           align-items: center;
           justify-content: space-between;
           padding: 14px 18px;
-          background: #f8fafc;
-          border-bottom: 1px solid #e2e8f0;
+          background: var(--bg-muted, #f8fafc);
+          border-bottom: 1px solid var(--border-subtle, #e2e8f0);
         }
 
         .modal-title {
           font-size: 14px;
           font-weight: 700;
-          color: #0f172a;
+          color: var(--text-main, #0f172a);
         }
 
         .modal-close {
           background: transparent;
           border: none;
-          color: #64748b;
+          color: var(--text-muted, #64748b);
           cursor: pointer;
+        }
+
+        /* Dark Mode Specific Overrides */
+        :global([data-theme="dark"]) .staff-card {
+          background: #111827 !important;
+          border-color: #1f2937 !important;
+          color: #f8fafc !important;
+        }
+
+        :global([data-theme="dark"]) .staff-card.staff-current {
+          border-color: #6366f1 !important;
+          box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
+        }
+
+        :global([data-theme="dark"]) .staff-avatar {
+          background: #1e293b !important;
+          border-color: #334155 !important;
+        }
+
+        :global([data-theme="dark"]) .staff-name {
+          color: #f8fafc !important;
+        }
+
+        :global([data-theme="dark"]) .staff-role {
+          color: #94a3b8 !important;
+        }
+
+        :global([data-theme="dark"]) .active-user-pill {
+          color: #c7d2fe !important;
+          background: #1e1b4b !important;
+          border: 1px solid #312e81 !important;
+        }
+
+        :global([data-theme="dark"]) .staff-info-box {
+          background: #1e293b !important;
+          border-color: #334155 !important;
+          color: #f8fafc !important;
+        }
+
+        :global([data-theme="dark"]) .info-line {
+          color: #94a3b8 !important;
+        }
+
+        :global([data-theme="dark"]) .info-line strong {
+          color: #f8fafc !important;
+        }
+
+        :global([data-theme="dark"]) .info-line .info-value,
+        :global([data-theme="dark"]) .info-line span:not(.info-label) {
+          color: #cbd5e1 !important;
+        }
+
+        :global([data-theme="dark"]) .info-line .info-label {
+          color: #94a3b8 !important;
+        }
+
+        :global([data-theme="dark"]) .staff-card-footer {
+          border-top-color: #1f2937 !important;
+        }
+
+        :global([data-theme="dark"]) .modal-box {
+          background: #111827 !important;
+          border-color: #1f2937 !important;
+          box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        :global([data-theme="dark"]) .modal-header {
+          background: #1e293b !important;
+          border-bottom-color: #1f2937 !important;
+        }
+
+        :global([data-theme="dark"]) .modal-title {
+          color: #f8fafc !important;
+        }
+
+        :global([data-theme="dark"]) .modal-close {
+          color: #94a3b8 !important;
+        }
+
+        :global([data-theme="dark"]) .modal-close:hover {
+          color: #f8fafc !important;
         }
       `}</style>
     </div>

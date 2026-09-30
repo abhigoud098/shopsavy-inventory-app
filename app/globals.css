@@ -115,10 +115,56 @@
 [data-theme="dark"] .customer-card .cust-metrics-box,
 [data-theme="dark"] .supplier-card .sup-details-list,
 [data-theme="dark"] .card-inner,
-[data-theme="dark"] .card-metric-box {
+[data-theme="dark"] .card-metric-box,
+[data-theme="dark"] .staff-info-box {
   background: #1e293b !important;
   border: 1px solid #334155 !important;
   color: #f8fafc !important;
+}
+
+[data-theme="dark"] .staff-avatar {
+  background: #1e293b !important;
+  border: 1px solid #334155 !important;
+}
+
+[data-theme="dark"] .staff-name {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .staff-role {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .active-user-pill {
+  color: #c7d2fe !important;
+  background: #1e1b4b !important;
+  border: 1px solid #312e81 !important;
+}
+
+[data-theme="dark"] .staff-card-footer {
+  border-top-color: #1f2937 !important;
+}
+
+[data-theme="dark"] .staff-card.staff-current {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
+}
+
+[data-theme="dark"] .info-line {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .info-line strong {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .info-line span,
+[data-theme="dark"] .info-value {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .info-line .info-label {
+  color: #94a3b8 !important;
 }
 
 [data-theme="dark"] .cust-metrics-box .m-lbl,
@@ -141,6 +187,10 @@
   background: #1e1b4b !important;
   color: #a5b4fc !important;
   border: 1px solid #312e81 !important;
+}
+
+[data-theme="dark"] .card-sub {
+  color: #94a3b8 !important;
 }
 
 [data-theme="dark"] .udhar-balance-section {
