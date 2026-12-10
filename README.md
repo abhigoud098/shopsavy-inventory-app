@@ -4,7 +4,30 @@
 
 ---
 
-## 🏛️ Architecture Overview
+## 🏛️ Tech Stack & Folder Structure
+
+- **Framework:** Next.js 15 (App Router) + **TypeScript**
+- **Styling:** **Tailwind CSS v4** + CSS Modules
+- **Database:** **PostgreSQL** + **Prisma 7** (`@prisma/adapter-pg` + `pg`)
+- **Authentication:** **JWT** (`jose` — 15-minute access token + 7-day refresh token in HTTP-only cookies) + `bcryptjs`
+
+```text
+shopsavy-inventory-app/
+├── app/                         # Next.js App Router pages & API routes (/api/*)
+├── prisma/                      # schema.prisma & baseline category seed (seed.js)
+├── public/
+│   ├── images/                  # Raster images (.png, .jpg)
+│   └── svg/                     # Vector icons & SVGs
+├── src/
+│   ├── frontend/                # UI components, hooks, stores, context, types, utils
+│   └── backend/                 # Prisma service, JWT/bcrypt auth, domain services
+├── middleware.ts                # Private route & API protection (15m/7d JWT)
+├── prisma.config.mjs            # Prisma 7 CLI configuration
+├── .example.env                 # Environment variable template
+└── tsconfig.json                # TypeScript & path alias configuration
+```
+
+## 🏛️ Retail Modules Overview
 
 ```
                          ShopSavy Retail OS
@@ -90,16 +113,43 @@
 
 ## 🚀 Getting Started
 
+### 1. Install Dependencies
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start development server
-npm run dev
-
-# 3. Open in browser
-http://localhost:3000
 ```
+
+### 2. Configure Environment (`.env`)
+Copy `.example.env` to `.env` and set your PostgreSQL credentials (`inventory store` database) and JWT secrets:
+```env
+DATABASE_URL="postgresql://postgres:your_password@localhost:5432/inventory%20store?schema=public"
+JWT_SECRET="your-strong-jwt-secret"
+```
+
+### 3. Push Database Schema & Seed Baseline Categories
+```bash
+npm run db:generate
+npm run db:push
+npm run db:seed
+```
+
+### 4. Start Development Server
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser:
+1. Visit `/signup` to register your **Admin Owner** account (name, email, phone, PIN, password) and **Initial Shop Details**.
+2. Sign in at `/login` to unlock the Dashboard and all POS, Inventory, Purchasing, and Finance modules.
+
+### Useful Scripts
+| Script | Description |
+|---|---|
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Build production bundle |
+| `npm run db:generate` | Generate Prisma Client |
+| `npm run db:push` | Push `prisma/schema.prisma` to PostgreSQL |
+| `npm run db:seed` | Seed baseline categories (`prisma/seed.js`) |
+| `npm run db:studio` | Open Prisma Studio database viewer |
 
 ---
 

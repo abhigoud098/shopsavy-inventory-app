@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "paths": {
+      "@/components/*": ["./src/frontend/components/*"],
+      "@/backend/*": ["./src/backend/*"],
+      "@/frontend/*": ["./src/frontend/*"],
       "@/*": ["./*"]
     }
   }
