@@ -74,15 +74,28 @@ export default function SignupPage() {
     try {
       const data = await signupMutation.mutateAsync(values);
       if (!data?.success) {
-        toast.error(data?.error || "Registration failed.");
+        const msg =
+          (Array.isArray(data?.error?.details) && data.error.details.join(", ")) ||
+          data?.message ||
+          (typeof data?.error === "string" ? data.error : null) ||
+          "Registration failed.";
+        toast.error(msg);
         return;
       }
       toast.success("Store registered successfully!");
       router.push("/login?registered=1");
     } catch (err: any) {
-      toast.error(
-        err?.response?.data?.error || "Registration failed. Please check your details."
-      );
+      const res = err?.response?.data;
+      const details = Array.isArray(res?.error?.details)
+        ? res.error.details.join(", ")
+        : null;
+      const msg =
+        details ||
+        (Array.isArray(res?.message) ? res.message.join(", ") : res?.message) ||
+        (typeof res?.error === "string" ? res.error : null) ||
+        err?.message ||
+        "Registration failed. Please check your details.";
+      toast.error(msg);
     }
   }
 

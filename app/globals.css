@@ -909,19 +909,23 @@ select option, .form-select option, .filter-select option {
 }
 
 /* Custom Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+}
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+  background: var(--primary);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--primary-hover);
 }
 
 @keyframes spin {
@@ -1938,4 +1942,121 @@ select option, .form-select option, .filter-select option {
 [data-theme="dark"] .card-indigo {
   background: #13142e;
   border-color: #312e81;
+}
+
+/* POS Current Sale Cart - Dark Mode Fix */
+[data-theme="dark"] .pos-catalog-panel,
+[data-theme="dark"] .cart-column {
+  background: #111827 !important;
+  border-color: #1f2937 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .catalog-toolbar,
+[data-theme="dark"] .cart-header,
+[data-theme="dark"] .cart-calculations {
+  background: #0f172a !important;
+  border-color: #1f2937 !important;
+}
+
+[data-theme="dark"] .cust-input-group,
+[data-theme="dark"] .cash-tender-area,
+[data-theme="dark"] .upi-qr-box,
+[data-theme="dark"] .cart-item-row {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+[data-theme="dark"] .cart-title-heading,
+[data-theme="dark"] .total-row,
+[data-theme="dark"] .calc-val,
+[data-theme="dark"] .cart-item-name,
+[data-theme="dark"] .empty-title {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .calc-label,
+[data-theme="dark"] .empty-sub,
+[data-theme="dark"] .cart-item-unit {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .cart-count-pill {
+  background: #1e1b4b !important;
+  color: #c7d2fe !important;
+}
+
+[data-theme="dark"] .cart-action-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Expenses P&L Formula Banner - Dark Mode Fix */
+[data-theme="dark"] .pl-formula-card {
+  background: #111827 !important;
+  border-color: #1f2937 !important;
+}
+
+[data-theme="dark"] .pl-lbl,
+[data-theme="dark"] .pl-math {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .pl-val {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .pl-val.text-success,
+[data-theme="dark"] .pl-val.text-emerald {
+  color: #34d399 !important;
+}
+
+[data-theme="dark"] .pl-val.text-rose {
+  color: #fb7185 !important;
+}
+
+[data-theme="dark"] .pl-step.highlight-net {
+  background: #1e1b4b !important;
+  border-color: #4f46e5 !important;
+}
+
+/* Finance Reports Tabs & P&L Statement - Dark Mode Fix */
+[data-theme="dark"] .rep-tab {
+  background: #111827 !important;
+  border-color: #1f2937 !important;
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .rep-tab:hover {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .rep-tab.rep-active {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .pl-table-box {
+  background: #0f172a !important;
+  border-color: #1f2937 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .pl-line-item,
+[data-theme="dark"] .pl-line-item.major-row,
+[data-theme="dark"] .pl-line-item.result-row {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .pl-sub-line {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .pl-divider,
+[data-theme="dark"] .pl-divider-bold {
+  border-color: #1f2937 !important;
+  background: #1f2937 !important;
 }

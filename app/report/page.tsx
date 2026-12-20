@@ -94,7 +94,7 @@ export default function HelpReportPage() {
                 <span className="sup-icon">📞</span>
                 <div>
                   <strong>Merchant Hotline</strong>
-                  <p>+91 98765 43210 (9 AM - 9 PM)</p>
+                  <p>+91 9074304063 (9 AM - 9 PM)</p>
                 </div>
               </div>
               <div className="sup-item">

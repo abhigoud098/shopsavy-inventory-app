@@ -215,26 +215,23 @@ export default function Dashboard() {
     .slice(0, 4);
 
   return (
-    <div className="dashboard-wrapper">
-      {/* Header & Quick Action Bar */}
-      <div className="dash-header" style={{ justifyContent: "flex-end" }}>
-        <div className="quick-actions">
+    <div className="dashboard-wrapper" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+      {/* Quick Action Bar */}
+      <div className="dash-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
+        <h1 style={{ fontSize: "22px", fontWeight: 700, color: "var(--text-main)", margin: 0 }}>
+          Dashboard
+        </h1>
+        <div className="quick-actions" style={{ display: "flex", gap: "10px" }}>
           <Link href="/pos" className="btn-primary">
-            <Icons.POS size={16} /> New Sale (POS)
+            <Icons.POS size={16} /> New Sale
           </Link>
           <Link href="/products" className="btn-secondary">
             <Icons.Plus size={16} /> Add Product
           </Link>
-          <Link href="/purchasing/orders" className="btn-secondary">
-            <Icons.Truck size={16} /> Receive Stock
-          </Link>
-          <Link href="/inventory/stock-count" className="btn-secondary">
-            <Icons.ArrowDownUp size={16} /> Stock Count
-          </Link>
         </div>
       </div>
 
-      {/* Top 4 KPI Decision Cards */}
+      {/* Top 4 Clean KPI Cards */}
       <div className="kpi-grid">
         <div className="retail-card kpi-card">
           <div className="kpi-header">
@@ -244,59 +241,58 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="kpi-value">{currency}{todaySalesAmount.toLocaleString("en-IN")}</div>
-          <div className="kpi-trend trend-up">
-            <span>{salesGrowthVsYesterday >= 0 ? `↑ +${salesGrowthVsYesterday}%` : `↓ ${salesGrowthVsYesterday}%`}</span>{" "}
-            vs yesterday ({currency}{yesterdaySalesAmount.toLocaleString("en-IN")})
+          <div className={`kpi-trend ${salesGrowthVsYesterday >= 0 ? "trend-up" : "trend-neutral"}`}>
+            <span>{salesGrowthVsYesterday >= 0 ? `+${salesGrowthVsYesterday}%` : `${salesGrowthVsYesterday}%`}</span> vs yesterday
           </div>
         </div>
 
         <div className="retail-card kpi-card">
           <div className="kpi-header">
-            <span className="kpi-title">Gross Profit (Today)</span>
+            <span className="kpi-title">Today&rsquo;s Profit</span>
             <div className="kpi-icon icon-emerald">
               <Icons.TrendingUp size={18} />
             </div>
           </div>
           <div className="kpi-value">{currency}{todayGrossProfit.toLocaleString("en-IN")}</div>
           <div className="kpi-trend trend-up">
-            <span>↑ {todayProfitMargin}% margin</span> (Sales - Stock Cost)
+            <span>{todayProfitMargin}%</span> margin
           </div>
         </div>
 
         <div className="retail-card kpi-card">
           <div className="kpi-header">
-            <span className="kpi-title">Orders Completed</span>
+            <span className="kpi-title">Orders Today</span>
             <div className="kpi-icon icon-blue">
               <Icons.FileText size={18} />
             </div>
           </div>
-          <div className="kpi-value">{todayTransactions} orders today</div>
+          <div className="kpi-value">{todayTransactions}</div>
           <div className="kpi-trend trend-neutral">
-            Avg basket: {currency}{todayAvgTicket.toLocaleString("en-IN")}
+            Avg {currency}{todayAvgTicket.toLocaleString("en-IN")} per order
           </div>
         </div>
 
         <div className="retail-card kpi-card">
           <div className="kpi-header">
-            <span className="kpi-title">Low Stock Restock</span>
+            <span className="kpi-title">Low Stock</span>
             <div className="kpi-icon icon-amber">
               <Icons.AlertTriangle size={18} />
             </div>
           </div>
           <div className="kpi-value text-warning">
-            {lowStockItems.length} items
+            {lowStockItems.length}
           </div>
           <div className="kpi-trend trend-warn">
             <Link href="/inventory/stock-count" className="link-restock">
-              ⚠ View Restock Sheet →
+              View items →
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Decision Grid: Sales Trend + Quick Stats */}
+      {/* Main Grid: Clean Sales Chart + Compact Side Column */}
       <div className="decision-grid">
-        {/* Left Column: Weekly Sales Velocity Chart */}
+        {/* Left Column: Weekly Sales Chart */}
         <div className="retail-card sales-overview-card">
           <div className="card-header-flex">
             <div>
@@ -312,29 +308,25 @@ export default function Dashboard() {
                   }`}
                 >
                   {Number(weeklyGrowthPct) > 0
-                    ? `↑ +${weeklyGrowthPct}% vs last week`
+                    ? `+${weeklyGrowthPct}% vs last week`
                     : Number(weeklyGrowthPct) < 0
-                    ? `↓ ${weeklyGrowthPct}% vs last week`
+                    ? `${weeklyGrowthPct}% vs last week`
                     : "Same as last week"}
                 </span>
               </div>
               <p className="card-sub mt-1">
-                7-Day Total: <strong>{currency}{total7DayRevenue.toLocaleString("en-IN")}</strong> • Daily Avg: <strong>{currency}{avgDailyRevenue.toLocaleString("en-IN")}</strong>
+                Total: <strong>{currency}{total7DayRevenue.toLocaleString("en-IN")}</strong> • Avg: <strong>{currency}{avgDailyRevenue.toLocaleString("en-IN")}/day</strong>
               </p>
-            </div>
-            <div className="legend-pills">
-              <span className="pill-dot">● Daily Sales</span>
             </div>
           </div>
 
-          {/* Full-Height Sales Velocity Bar Chart with Gridlines */}
+          {/* Clean Bar Chart */}
           <div className="chart-container-box">
-            {/* Background Gridlines */}
             <div className="chart-grid-lines">
               <div className="grid-line"><span>{currency}{Math.round(maxDayRevenue).toLocaleString("en-IN")}</span></div>
               <div className="grid-line"><span>{currency}{Math.round(maxDayRevenue * 0.66).toLocaleString("en-IN")}</span></div>
               <div className="grid-line"><span>{currency}{Math.round(maxDayRevenue * 0.33).toLocaleString("en-IN")}</span></div>
-              <div className="grid-line"><span>₹0</span></div>
+              <div className="grid-line"><span>{currency}0</span></div>
             </div>
 
             <div className="chart-bars">
@@ -345,7 +337,6 @@ export default function Dashboard() {
                 return (
                   <div key={d.date} className="bar-col">
                     <div className="bar-val-badge">
-                      {isPeak && <span className="peak-tag">Peak</span>}
                       <span className="bar-val-text">{currency}{d.revenue >= 1000 ? `${(d.revenue / 1000).toFixed(1)}k` : d.revenue}</span>
                     </div>
 
@@ -366,95 +357,15 @@ export default function Dashboard() {
               })}
             </div>
           </div>
-
-          {/* Retail Velocity Insights Bar */}
-          <div className="velocity-insights-grid">
-            <div className="insight-card">
-              <span className="insight-icon">⚡</span>
-              <div>
-                <span className="insight-lbl">Peak Footfall Window</span>
-                <strong className="insight-val">{peakWindow}</strong>
-              </div>
-            </div>
-            <div className="insight-card">
-              <span className="insight-icon">📱</span>
-              <div>
-                <span className="insight-lbl">Tender Split</span>
-                <strong className="insight-val">{upiPercent}% UPI • {cashPercent}% Cash</strong>
-              </div>
-            </div>
-            <div className="insight-card">
-              <span className="insight-icon">🎯</span>
-              <div>
-                <span className="insight-lbl">Target Achievement</span>
-                <strong className="insight-val text-success">{targetPct}% of Goal</strong>
-              </div>
-            </div>
-          </div>
-
-          {/* Financial Quick-Ledger Cards */}
-          <div className="finance-cards-grid">
-            {/* Card 1: Customer Udhar */}
-            <Link href="/customers" className="fin-card card-amber">
-              <div className="fin-card-header">
-                <span className="fin-card-badge badge-amber">📒 Customer Udhar</span>
-                <span className="fin-arrow-icon">→</span>
-              </div>
-              <div className="fin-card-body">
-                <span className="fin-card-amount text-amber">
-                  {currency}{totalUdharPending.toLocaleString("en-IN")}
-                </span>
-                <span className="fin-card-desc">Pending market credit to collect</span>
-              </div>
-              <div className="fin-card-footer">
-                <span className="fin-action-btn btn-action-amber">View Customer Ledger</span>
-              </div>
-            </Link>
-
-            {/* Card 2: Supplier Dues */}
-            <Link href="/purchasing/suppliers" className="fin-card card-rose">
-              <div className="fin-card-header">
-                <span className="fin-card-badge badge-rose">🚚 Supplier Bills</span>
-                <span className="fin-arrow-icon">→</span>
-              </div>
-              <div className="fin-card-body">
-                <span className="fin-card-amount text-rose">
-                  {currency}{totalSupplierDue.toLocaleString("en-IN")}
-                </span>
-                <span className="fin-card-desc">Unpaid vendor invoice dues</span>
-              </div>
-              <div className="fin-card-footer">
-                <span className="fin-action-btn btn-action-rose">View Supplier Dues</span>
-              </div>
-            </Link>
-
-            {/* Card 3: Monthly Expenses */}
-            <Link href="/finance/expenses" className="fin-card card-indigo">
-              <div className="fin-card-header">
-                <span className="fin-card-badge badge-indigo">💼 Shop Overhead</span>
-                <span className="fin-arrow-icon">→</span>
-              </div>
-              <div className="fin-card-body">
-                <span className="fin-card-amount text-indigo">
-                  {currency}{totalExpenses.toLocaleString("en-IN")}
-                </span>
-                <span className="fin-card-desc">Rent, utility bills & staff payroll</span>
-              </div>
-              <div className="fin-card-footer">
-                <span className="fin-action-btn btn-action-indigo">View P&L Breakdown</span>
-              </div>
-            </Link>
-          </div>
         </div>
 
-        {/* Right Column: Top Products & Stock Alerts */}
+        {/* Right Column: Top Selling Items & Low Stock */}
         <div className="side-column">
-          {/* Top Selling Products */}
           <div className="retail-card">
             <div className="card-header-flex">
-              <h2 className="card-title">Top Selling Items</h2>
+              <h2 className="card-title">Top Selling</h2>
               <Link href="/finance/reports" className="view-all-link">
-                Full Report →
+                See all →
               </Link>
             </div>
             <div className="top-list">
@@ -464,7 +375,7 @@ export default function Dashboard() {
                     <div className="rank-num">{idx + 1}</div>
                     <div className="top-item-info">
                       <span className="top-item-name">{item.name}</span>
-                      <span className="top-item-sub">{currency}{item.revenue.toLocaleString("en-IN")} revenue</span>
+                      <span className="top-item-sub">{currency}{item.revenue.toLocaleString("en-IN")}</span>
                     </div>
                     <div className="top-item-badge">
                       {item.quantity} sold
@@ -472,52 +383,81 @@ export default function Dashboard() {
                   </div>
                 ))
               ) : (
-                <div style={{ padding: "16px", textAlign: "center", color: "#94a3b8", fontSize: "12px" }}>
-                  No product sales yet. Complete a checkout in POS to see top sellers here!
+                <div style={{ padding: "16px", textAlign: "center", color: "var(--text-muted)", fontSize: "13px" }}>
+                  No sales yet.
                 </div>
               )}
             </div>
           </div>
 
-          {/* Stock Alerts Widget */}
           <div className="retail-card">
             <div className="card-header-flex">
-              <h2 className="card-title">Stock Restock Alerts</h2>
+              <h2 className="card-title">Low Stock Alerts</h2>
               <Link href="/purchasing/orders" className="view-all-link">
-                + Create PO
+                Restock →
               </Link>
             </div>
             <div className="alert-list">
-              {lowStockItems.slice(0, 4).map((p) => (
-                <div key={p.id} className="stock-alert-row">
-                  <span className="stock-dot">
-                    {p.stock <= 3 ? "🔴" : "🟠"}
-                  </span>
-                  <div className="alert-prod-info">
-                    <span className="alert-name">{p.name}</span>
-                    <span className="alert-reorder">
-                      Reorder qty: {p.reorderQuantity || 30} {p.unit}
-                    </span>
+              {lowStockItems.length > 0 ? (
+                lowStockItems.slice(0, 4).map((p) => (
+                  <div key={p.id} className="stock-alert-row">
+                    <div className="alert-prod-info">
+                      <span className="alert-name">{p.name}</span>
+                    </div>
+                    <div className="alert-stock-badge">
+                      <strong>{p.stock}</strong> left
+                    </div>
                   </div>
-                  <div className="alert-stock-badge">
-                    <strong>{p.stock}</strong> left
-                  </div>
+                ))
+              ) : (
+                <div style={{ padding: "16px", textAlign: "center", color: "var(--text-muted)", fontSize: "13px" }}>
+                  All items are in stock.
                 </div>
-              ))}
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Recent Sales Ledger Table */}
-      <div className="retail-card" style={{ marginTop: "24px" }}>
-        <div className="card-header-flex">
+      {/* Simple Financial Summary Row */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px" }}>
+        <Link href="/customers" className="retail-card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 20px", textDecoration: "none" }}>
           <div>
-            <h2 className="card-title">Recent Invoices & Transactions</h2>
-            <p className="card-sub">Live feed of completed store sales</p>
+            <span style={{ fontSize: "12px", color: "var(--text-muted)", fontWeight: 500 }}>Customer Udhar</span>
+            <div style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-main)", marginTop: "4px" }}>
+              {currency}{totalUdharPending.toLocaleString("en-IN")}
+            </div>
           </div>
+          <span style={{ color: "var(--text-muted)", fontSize: "18px" }}>→</span>
+        </Link>
+
+        <Link href="/purchasing/suppliers" className="retail-card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 20px", textDecoration: "none" }}>
+          <div>
+            <span style={{ fontSize: "12px", color: "var(--text-muted)", fontWeight: 500 }}>Supplier Dues</span>
+            <div style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-main)", marginTop: "4px" }}>
+              {currency}{totalSupplierDue.toLocaleString("en-IN")}
+            </div>
+          </div>
+          <span style={{ color: "var(--text-muted)", fontSize: "18px" }}>→</span>
+        </Link>
+
+        <Link href="/finance/expenses" className="retail-card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 20px", textDecoration: "none" }}>
+          <div>
+            <span style={{ fontSize: "12px", color: "var(--text-muted)", fontWeight: 500 }}>Expenses</span>
+            <div style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-main)", marginTop: "4px" }}>
+              {currency}{totalExpenses.toLocaleString("en-IN")}
+            </div>
+          </div>
+          <span style={{ color: "var(--text-muted)", fontSize: "18px" }}>→</span>
+        </Link>
+      </div>
+
+      {/* Recent Sales Table (Simplified) */}
+      <div className="retail-card">
+        <div className="card-header-flex">
+          <h2 className="card-title">Recent Sales</h2>
           <Link href="/sales" className="view-all-link">
-            View All Sales →
+            View all →
           </Link>
         </div>
 
@@ -526,33 +466,19 @@ export default function Dashboard() {
             <thead>
               <tr>
                 <th>Invoice</th>
-                <th>Date & Time</th>
                 <th>Customer</th>
-                <th>Items</th>
                 <th>Amount</th>
-                <th>Payment Mode</th>
-                <th>Cashier</th>
-                <th style={{ textAlign: "right" }}>Action</th>
+                <th>Payment</th>
+                <th style={{ textAlign: "right" }}>Receipt</th>
               </tr>
             </thead>
             <tbody>
-              {sales.slice(0, 6).map((sale) => (
+              {sales.slice(0, 5).map((sale) => (
                 <tr key={sale.id}>
                   <td>
-                    <strong style={{ color: "#4F46E5" }}>#{sale.invoiceNumber}</strong>
-                  </td>
-                  <td>
-                    {new Date(sale.date).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                    })}{" "}
-                    {new Date(sale.date).toLocaleTimeString("en-IN", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                    <strong style={{ color: "var(--primary)" }}>#{sale.invoiceNumber}</strong>
                   </td>
                   <td>{sale.customerName || "Walk-in"}</td>
-                  <td>{sale.items?.length || 0} items</td>
                   <td>
                     <strong>{currency}{sale.grandTotal}</strong>
                   </td>
@@ -570,14 +496,13 @@ export default function Dashboard() {
                       {sale.paymentMethod}
                     </span>
                   </td>
-                  <td>{sale.cashierName}</td>
                   <td style={{ textAlign: "right" }}>
                     <button
                       className="btn-print-sm"
                       onClick={() => setSelectedSale(sale)}
                       title="Print / View Receipt"
                     >
-                      <Icons.Printer size={14} /> Receipt
+                      <Icons.Printer size={14} /> View
                     </button>
                   </td>
                 </tr>

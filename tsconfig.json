@@ -11,21 +11,15 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "paths": {
-      "@/lib/store": ["./src/frontend/stores/retailStore.ts"],
-      "@/components/*": ["./src/frontend/components/*"],
-      "@/frontend/*": ["./src/frontend/*"],
-      "@/backend/*": ["./src/backend/*"],
+      "@/lib/store": ["./src/stores/retailStore.ts"],
+      "@/components/*": ["./src/components/*"],
+      "@/frontend/*": ["./src/*"],
       "@/*": ["./*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "app/**/*.ts", "app/**/*.tsx", "vite.config.ts"],
   "exclude": ["node_modules"]
 }

@@ -36,11 +36,19 @@ export default function SettingsPage() {
     const store = getRetailStore();
     setStoreState(store.getState());
     if (store.getState()?.settings) {
-      setFormData(store.getState().settings);
+      setFormData({
+        ...store.getState().settings,
+        shopName: "",
+        tagline: "",
+        phone: "",
+        email: "",
+        gstin: "",
+        currency: "",
+        address: "",
+      });
     }
     const unsub = store.subscribe((st) => {
       setStoreState({ ...st });
-      if (st.settings) setFormData(st.settings);
     });
     return unsub;
   }, []);
@@ -135,6 +143,7 @@ export default function SettingsPage() {
               <input
                 type="text"
                 required
+                placeholder="Enter shop / store name"
                 value={formData.shopName}
                 onChange={(e) => setFormData({ ...formData, shopName: e.target.value })}
                 className="form-input"
@@ -145,6 +154,7 @@ export default function SettingsPage() {
               <label className="form-label">Shop Tagline / Slogan</label>
               <input
                 type="text"
+                placeholder="Enter shop tagline or slogan"
                 value={formData.tagline}
                 onChange={(e) => setFormData({ ...formData, tagline: e.target.value })}
                 className="form-input"
@@ -156,6 +166,7 @@ export default function SettingsPage() {
               <input
                 type="text"
                 required
+                placeholder="Enter phone number"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className="form-input"
@@ -166,6 +177,7 @@ export default function SettingsPage() {
               <label className="form-label">Email Address</label>
               <input
                 type="email"
+                placeholder="Enter email address"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="form-input"
@@ -176,6 +188,7 @@ export default function SettingsPage() {
               <label className="form-label">GSTIN Identification Number</label>
               <input
                 type="text"
+                placeholder="Enter GSTIN number"
                 value={formData.gstin}
                 onChange={(e) => setFormData({ ...formData, gstin: e.target.value })}
                 className="form-input font-mono"
@@ -186,6 +199,7 @@ export default function SettingsPage() {
               <label className="form-label">Currency Symbol</label>
               <input
                 type="text"
+                placeholder="₹"
                 value={formData.currency}
                 onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
                 className="form-input"
@@ -197,6 +211,7 @@ export default function SettingsPage() {
               <label className="form-label">Complete Store Physical Address</label>
               <textarea
                 rows={2}
+                placeholder="Enter complete store address"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 className="form-input"
@@ -338,7 +353,7 @@ export default function SettingsPage() {
             onClick={handleLogout}
             className="btn-logout"
           >
-            <Icons.LogOut size={16} /> Log Out of ShopSavy
+            <Icons.LogOut size={16} /> Log Out
           </button>
         </div>
       </div>
